@@ -1,0 +1,12 @@
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE TABLE IF NOT EXISTS admins(id UUID DEFAULT gen_random_uuid() PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,password TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS categories(id UUID DEFAULT gen_random_uuid() PRIMARY KEY,name TEXT UNIQUE NOT NULL,icon TEXT DEFAULT '📁',sort_order INT DEFAULT 0,created_at TIMESTAMPTZ DEFAULT NOW());
+INSERT INTO categories(name,icon,sort_order) VALUES('QSR Sales','💰',1),('QSR LPO','📋',2),('Kitchen Operations','🍳',3),('Zomato / Delivery','🛵',4) ON CONFLICT(name) DO NOTHING;
+CREATE TABLE IF NOT EXISTS videos(id UUID DEFAULT gen_random_uuid() PRIMARY KEY,title TEXT NOT NULL,description TEXT,category_id UUID REFERENCES categories(id) ON DELETE SET NULL,created_by UUID REFERENCES admins(id) ON DELETE SET NULL,published BOOLEAN DEFAULT TRUE,created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS steps(id UUID DEFAULT gen_random_uuid() PRIMARY KEY,video_id UUID REFERENCES videos(id) ON DELETE CASCADE,step_order INT NOT NULL,label TEXT,audio_text TEXT,tooltip_title TEXT,tooltip_body TEXT,tooltip_side TEXT DEFAULT 'bottom',img_url TEXT,cursor_x FLOAT DEFAULT 50,cursor_y FLOAT DEFAULT 50,hl_x FLOAT DEFAULT 30,hl_y FLOAT DEFAULT 30,hl_w FLOAT DEFAULT 30,hl_h FLOAT DEFAULT 20,is_warning BOOLEAN DEFAULT FALSE,is_click BOOLEAN DEFAULT FALSE,duration INT DEFAULT 10000,badge_text TEXT,banner_type TEXT,banner_text TEXT,created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS idx_videos_category ON videos(category_id);
+CREATE INDEX IF NOT EXISTS idx_steps_video ON steps(video_id);
+CREATE INDEX IF NOT EXISTS idx_steps_order ON steps(video_id,step_order);
+CREATE OR REPLACE FUNCTION update_updated_at() RETURNS TRIGGER AS $$ BEGIN NEW.updated_at=NOW(); RETURN NEW; END; $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS videos_updated_at ON videos;
+CREATE TRIGGER videos_updated_at BEFORE UPDATE ON videos FOR EACH ROW EXECUTE FUNCTION update_updated_at();

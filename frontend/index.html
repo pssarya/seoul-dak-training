@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seoul Dak — Korean Food Company | Training Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E8321A;--red2:#c42a14;--orange:#FF6B2B;--gold:#F5A623;--dark:#0D0D0D;--dark2:#161616;--dark3:#1F1F1F;--dark4:#282828;--dark5:#333;--text:#F5F0EB;--muted:#777;--muted2:#999;--border:#2A2A2A;--green:#22C55E;--blue:#3B82F6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--dark);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--dark5);border-radius:4px;}
+
+/* HEADER */
+header{background:rgba(13,13,13,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:60px;position:sticky;top:0;z-index:200;}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo-img{height:34px;object-fit:contain;filter:brightness(0) invert(1);}
+.logo-div{width:1px;height:22px;background:var(--border);}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:1px;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.login-btn{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;border:1px solid var(--red);background:transparent;color:var(--red);font-size:12px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.login-btn:hover{background:var(--red);color:#fff;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:7px 14px;width:220px;transition:border-color 0.2s;}
+.search-box:focus-within{border-color:var(--red);}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;width:100%;}
+.search-box input::placeholder{color:var(--muted);}
+
+/* HERO */
+.hero{position:relative;padding:56px 32px 44px;background:linear-gradient(135deg,#140805 0%,#0D0D0D 65%);overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 10% 50%,rgba(232,50,26,0.08) 0%,transparent 70%);}
+.hero-kr{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:'Noto Sans KR',sans-serif;font-size:120px;font-weight:700;color:rgba(232,50,26,0.04);user-select:none;line-height:1;}
+.hero-content{position:relative;z-index:1;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(232,50,26,0.12);border:1px solid rgba(232,50,26,0.25);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--orange);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:3px;line-height:1;margin-bottom:10px;}
+.hero h1 em{font-style:normal;color:var(--orange);}
+.hero p{font-size:14px;color:var(--muted2);max-width:480px;line-height:1.6;}
+.hero-stats{display:flex;gap:28px;margin-top:24px;}
+.hero-stat-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red);}
+.hero-stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+/* FILTERS */
+.filters{padding:16px 32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--dark2);border-bottom:1px solid var(--border);position:sticky;top:60px;z-index:190;}
+.filter-pill{display:flex;align-items:center;gap:6px;padding:6px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.filter-pill:hover{border-color:var(--red);color:var(--text);}
+.filter-pill.active{background:var(--red);border-color:var(--red);color:#fff;}
+.filter-pill .cnt{background:rgba(255,255,255,0.15);border-radius:10px;padding:1px 6px;font-size:10px;font-weight:600;}
+
+/* CONTENT */
+.content{padding:28px 32px 48px;}
+.sec-label{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:40px;}
+
+/* CARD */
+.card{background:var(--dark2);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform 0.25s,border-color 0.25s,box-shadow 0.25s;position:relative;}
+.card:hover{transform:translateY(-3px);border-color:rgba(232,50,26,0.4);box-shadow:0 8px 32px rgba(232,50,26,0.1);}
+.card-thumb{height:150px;background:var(--dark3);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.card-thumb img{width:100%;height:100%;object-fit:cover;}
+.card-thumb-icon{font-size:40px;opacity:0.2;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(232,50,26,0.85),rgba(255,107,43,0.85));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity 0.2s;}
+.card:hover .card-overlay{opacity:1;}
+.play-btn{width:52px;height:52px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.play-btn::after{content:'';border-left:20px solid var(--red);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:4px;}
+.card-overlay-txt{color:white;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.card-steps-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:3px 10px;font-size:10px;color:rgba(255,255,255,0.7);}
+.card-thumb canvas{width:100%;height:100%;display:block;}
+.lang-toggle{display:flex;align-items:center;gap:2px;background:var(--dark4);border:1px solid var(--border);border-radius:8px;padding:2px;flex-shrink:0;}
+.lang-btn{padding:4px 10px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;}
+.lang-btn.active{background:var(--red);color:white;}
+.card-body{padding:14px 16px;}
+.card-title{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:5px;}
+.card-desc{font-size:12px;color:var(--muted2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);}
+
+/* EMPTY/LOADING */
+.empty{text-align:center;padding:80px 32px;color:var(--muted);}
+.empty-icon{font-size:56px;margin-bottom:12px;}
+.empty h3{font-size:16px;color:var(--text);margin-bottom:6px;}
+.loading-state{display:flex;align-items:center;justify-content:center;padding:80px;gap:8px;color:var(--muted);font-size:13px;}
+.spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* PLAYER MODAL */
+.player-modal{position:fixed;inset:0;z-index:1000;background:#000;display:none;flex-direction:column;animation:modalIn 0.25s ease;}
+.player-modal.open{display:flex;}
+@keyframes modalIn{from{opacity:0;transform:scale(0.98);}to{opacity:1;transform:scale(1);}}
+
+/* PLAYER TOPBAR */
+.player-topbar{height:54px;background:rgba(10,10,10,0.98);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;z-index:10;}
+.player-close{width:32px;height:32px;border-radius:50%;background:var(--dark3);border:1px solid var(--border);color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.player-close:hover{background:var(--red);border-color:var(--red);color:white;}
+.player-info{flex:1;min-width:0;}
+.player-cat{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--orange);margin-bottom:1px;}
+.player-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--dark3);color:var(--muted2);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;}
+.tb-btn:hover{border-color:var(--orange);color:var(--text);}
+.tb-btn.on{background:rgba(232,50,26,0.15);border-color:rgba(232,50,26,0.4);color:var(--orange);}
+
+/* PLAYER BODY */
+.player-body{flex:1;display:flex;overflow:hidden;position:relative;}
+
+/* STAGE */
+.stage{flex:1;background:#050505;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#stageWrap{position:relative;display:inline-block;line-height:0;}
+.stage-img-wrap{position:relative;max-width:100%;max-height:100%;display:flex;align-items:center;justify-content:center;}
+#stepImage{max-width:100%;max-height:calc(100vh - 200px);display:block;object-fit:contain;transition:opacity 0.3s;}
+.no-img-ph{width:820px;max-width:90vw;height:460px;background:var(--dark2);border:2px dashed var(--border);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);}
+.no-img-ph .big{font-size:52px;margin-bottom:4px;}
+
+/* HIGHLIGHT */
+.hl{position:absolute;pointer-events:none;border:2px solid var(--orange);border-radius:8px;background:rgba(255,107,43,0.08);box-shadow:0 0 0 3000px rgba(0,0,0,0.4);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);animation:hlP 2.5s ease-in-out infinite;}
+.hl.warn{border-color:#EF4444;background:rgba(239,68,68,0.08);animation:warnP 1.2s ease-in-out infinite;}
+@keyframes hlP{0%,100%{box-shadow:0 0 0 3000px rgba(0,0,0,0.4),0 0 0 0 rgba(255,107,43,0.4);}50%{box-shadow:0 0 0 3000px rgba(0,0,0,0.4),0 0 0 8px rgba(255,107,43,0);}}
+@keyframes warnP{0%,100%{box-shadow:0 0 0 3000px rgba(0,0,0,0.45),0 0 0 0 rgba(239,68,68,0.5);}50%{box-shadow:0 0 0 3000px rgba(0,0,0,0.45),0 0 0 10px rgba(239,68,68,0);}}
+
+/* CURSOR */
+.cursor{position:absolute;pointer-events:none;width:28px;height:28px;transform:translate(-50%,-50%);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);z-index:20;}
+.cursor-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,107,43,0.9);animation:cRing 1.5s ease-out infinite;}
+.cursor-dot{position:absolute;width:10px;height:10px;background:white;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 6px rgba(255,107,43,0.8);}
+@keyframes cRing{0%{transform:scale(1);opacity:1;}100%{transform:scale(2.5);opacity:0;}}
+
+/* TOOLTIP */
+.tooltip{position:absolute;pointer-events:none;background:rgba(12,12,12,0.97);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px 18px;min-width:220px;max-width:280px;box-shadow:0 16px 48px rgba(0,0,0,0.6);transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);z-index:15;backdrop-filter:blur(12px);}
+.tip-badge{display:inline-flex;align-items:center;background:var(--red);color:white;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+.tip-badge.warn{background:#EF4444;}
+.tip-badge.ok{background:var(--green);}
+.tip-title{font-size:13px;font-weight:700;margin-bottom:5px;line-height:1.3;}
+.tip-body{font-size:12px;color:var(--muted2);line-height:1.6;}
+
+/* BANNER */
+.banner{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 24px;font-size:13px;font-weight:500;backdrop-filter:blur(10px);z-index:12;animation:banIn 0.4s ease;}
+@keyframes banIn{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+.banner.top{top:0;border-bottom:1px solid rgba(255,255,255,0.1);}
+.banner.bot{bottom:0;border-top:1px solid rgba(255,255,255,0.1);}
+.banner.info{background:rgba(59,130,246,0.88);}
+.banner.warn{background:rgba(239,68,68,0.88);}
+.banner.ok{background:rgba(34,197,94,0.88);}
+
+/* TIMER */
+.auto-timer{position:absolute;bottom:16px;right:16px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:white;z-index:15;}
+.timer-ring{position:absolute;inset:0;}
+.timer-ring svg{width:44px;height:44px;transform:rotate(-90deg);}
+.timer-ring circle{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:3;}
+.timer-ring .prog{stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;}
+
+/* COMPLETE */
+.complete-screen{position:absolute;inset:0;background:linear-gradient(135deg,#0a0200,#0d0d0d);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:40px;z-index:20;}
+.complete-screen.show{display:flex;}
+.c-icon{font-size:80px;animation:pop 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes pop{0%{transform:scale(0);}100%{transform:scale(1);}}
+.c-title{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:3px;color:var(--gold);margin-top:8px;}
+.c-sub{color:var(--muted2);font-size:15px;max-width:360px;line-height:1.5;}
+.c-actions{display:flex;gap:10px;margin-top:16px;}
+
+/* SIDEBAR */
+.player-sidebar{width:280px;background:var(--dark2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:width 0.3s ease;}
+.player-sidebar.hide{width:0;}
+.sb-head{padding:14px 16px;border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.sb-steps{flex:1;overflow-y:auto;padding:10px;}
+.step-item{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background 0.15s;margin-bottom:3px;border:1px solid transparent;}
+.step-item:hover{background:var(--dark3);}
+.step-item.active{background:rgba(232,50,26,0.08);border-color:rgba(232,50,26,0.25);}
+.step-item.done .snum{background:var(--green);color:white;}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--dark4);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;transition:all 0.2s;}
+.step-item.active .snum{background:var(--red);color:white;}
+.stxt .slbl{font-size:12px;font-weight:500;line-height:1.4;}
+.stxt .sdesc{font-size:11px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;}
+.stxt .sdur{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* AI PANEL */
+.ai-panel{width:0;background:var(--dark2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:width 0.3s ease;}
+.ai-panel.open{width:280px;}
+.ai-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ai-head-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.ai-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:aBlink 2s infinite;}
+@keyframes aBlink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.ai-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.ai-msg{padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;animation:msgIn 0.25s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.ai-msg.bot{background:var(--dark3);border:1px solid var(--border);}
+.ai-msg.usr{background:rgba(232,50,26,0.12);border:1px solid rgba(232,50,26,0.2);align-self:flex-end;max-width:85%;}
+.ai-quick{padding:0 12px 10px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+.ai-qbtn{text-align:left;padding:7px 10px;border-radius:8px;background:var(--dark3);border:1px solid var(--border);color:var(--muted2);font-size:11px;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.15s;}
+.ai-qbtn:hover{border-color:var(--orange);color:var(--text);}
+.ai-inp-wrap{padding:12px;border-top:1px solid var(--border);flex-shrink:0;display:flex;gap:8px;}
+.ai-inp{flex:1;background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;resize:none;height:38px;transition:border-color 0.2s;}
+.ai-inp:focus{border-color:rgba(232,50,26,0.5);}
+.ai-send{width:38px;height:38px;border-radius:8px;background:var(--red);border:none;color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;flex-shrink:0;}
+.ai-send:hover{background:var(--orange);}
+
+/* BOTTOM BAR */
+.player-bottom{background:rgba(10,10,10,0.98);border-top:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.voice-btn{width:36px;height:36px;border-radius:50%;background:var(--dark3);border:1px solid var(--border);color:var(--muted2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.lang-btn{height:28px;padding:0 10px;border-radius:14px;background:var(--dark3);border:1px solid var(--border);color:var(--muted2);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;flex-shrink:0;letter-spacing:0.5px;}
+.lang-btn:hover{border-color:var(--orange);color:var(--orange);}
+.lang-btn.hi{background:rgba(232,140,26,0.15);border-color:rgba(232,140,26,0.5);color:var(--orange);}
+.voice-btn.spk{background:rgba(232,50,26,0.2);border-color:rgba(232,50,26,0.5);color:var(--red);animation:vPulse 1s ease infinite;}
+@keyframes vPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,50,26,0.4);}50%{box-shadow:0 0 0 6px rgba(232,50,26,0);}}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.spin-ico{animation:spin 1s linear infinite;}
+.caption-txt{flex:1;font-size:12px;color:var(--muted2);line-height:1.4;}
+.auto-tog{display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;}
+.auto-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.tog{width:32px;height:18px;background:var(--dark4);border-radius:9px;position:relative;transition:background 0.2s;flex-shrink:0;}
+.tog.on{background:var(--red);}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:white;border-radius:50%;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.tog.on::after{left:16px;}
+.prog-wrap{width:200px;height:3px;background:var(--dark4);border-radius:3px;overflow:hidden;flex-shrink:0;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:3px;transition:width 0.4s ease;}
+.step-ctr{font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+.ctrl-btn{display:flex;align-items:center;gap:6px;padding:8px 18px;border-radius:9px;border:1px solid var(--border);background:var(--dark3);color:var(--text);font-size:13px;font-weight:500;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.ctrl-btn:hover{border-color:var(--orange);}
+.ctrl-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.ctrl-btn.nxt{background:var(--red);border-color:var(--red);}
+.ctrl-btn.nxt:hover{background:var(--orange);border-color:var(--orange);}
+
+/* FOOTER */
+.site-footer{background:var(--dark2);border-top:1px solid var(--border);padding:24px 32px;text-align:center;}
+.footer-logo{height:36px;margin-bottom:10px;opacity:0.85;}
+.footer-brand{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.footer-regions{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+.footer-sep{color:var(--dark5);margin:0 10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:13px;opacity:0;transform:translateY(8px);transition:all 0.3s;z-index:9999;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  .hero h1{font-size:36px;}
+  .hero-kr,.player-sidebar{display:none!important;}
+  .grid{grid-template-columns:1fr;}
+  .prog-wrap{width:80px;}
+  header,.content,.filters,.hero{padding-left:16px;padding-right:16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="/logo.png" alt="Seoul Dak" class="logo-img" onerror="this.style.display='none'">
+    <div class="logo-div"></div>
+    <div><div class="logo-text">SeoulDak</div><div class="logo-sub">Korean Food Company</div></div>
+  </div>
+  <div class="header-right">
+    <div class="search-box">
+      <span style="color:var(--muted);font-size:13px">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search training guides..." oninput="filterSearch(this.value)">
+    </div>
+    <a href="/admin.html" class="login-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Login</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-kr">서울닭</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">🎯 Staff Training Center</div>
+    <h1>MASTER EVERY<br><em>SKILL</em></h1>
+    <p>Step-by-step AI-powered training guides for every station. Learn at your own pace with voice narration.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val" id="hV">0</div><div class="hero-stat-lbl">Guides</div></div>
+      <div class="hero-stat"><div class="hero-stat-val" id="hC">0</div><div class="hero-stat-lbl">Categories</div></div>
+      <div class="hero-stat"><div class="hero-stat-val" id="hS">0</div><div class="hero-stat-lbl">Total Steps</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="filters" id="filters">
+  <button class="filter-pill active" onclick="filterCat(this,'all')">🎯 All <span class="cnt" id="cntAll">0</span></button>
+</div>
+
+<div class="content" id="content">
+  <div class="loading-state"><div class="spin"></div> Loading training guides...</div>
+</div>
+
+<footer class="site-footer">
+  <img src="/logo.png" alt="Seoul Dak" class="footer-logo" onerror="this.style.display='none'">
+  <div class="footer-brand">Seoul Dak — Korean Food Company</div>
+  <div class="footer-regions">UAE<span class="footer-sep">|</span>KSA<span class="footer-sep">|</span>INDIA<span class="footer-sep">|</span>KOREA</div>
+</footer>
+
+<!-- PLAYER -->
+<div class="player-modal" id="playerModal">
+  <div class="player-topbar">
+    <button class="player-close" onclick="closePlayer()">✕</button>
+    <div class="player-info">
+      <div class="player-cat" id="pCat"></div>
+      <div class="player-title" id="pTitle"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="tb-btn on" id="btnSB" onclick="toggleSidebar()">☰ Steps</button>
+      <button class="tb-btn" id="btnAI" onclick="toggleAI()">✨ Ask AI</button>
+      <button class="tb-btn" id="btnFS" onclick="toggleFS()">⛶ Fullscreen</button>
+    </div>
+  </div>
+  <div class="player-body">
+    <div class="stage" id="stage">
+      <div class="complete-screen" id="cScreen">
+        <div class="c-icon">🎉</div>
+        <div class="c-title">Well Done!</div>
+        <div class="c-sub">You've completed all steps in this training guide. Great work!</div>
+        <div class="c-actions">
+          <button class="ctrl-btn" onclick="restartGuide()">↺ Restart</button>
+          <button class="ctrl-btn nxt" onclick="closePlayer()">Back to Guides</button>
+        </div>
+      </div>
+      <div id="stageWrap">
+        <img id="stepImage" src="" alt="" style="display:none">
+        <div class="no-img-ph" id="noImgPh"><div class="big">📋</div><p>Follow the instructions in the steps panel</p></div>
+        <div class="hl" id="hlEl" style="display:none"></div>
+        <div class="cursor" id="curEl" style="display:none"><div class="cursor-ring"></div><div class="cursor-dot"></div></div>
+        <div class="tooltip" id="tipEl" style="display:none">
+          <div class="tip-badge" id="tipBadge">Step 1</div>
+          <div class="tip-title" id="tipTitle"></div>
+          <div class="tip-body" id="tipBody"></div>
+        </div>
+        <div class="banner" id="banEl" style="display:none"></div>
+        <div class="auto-timer" id="timerEl" style="display:none">
+          <div class="timer-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="prog" id="timerCirc" cx="22" cy="22" r="19"/></svg></div>
+          <span id="timerNum">10</span>
+        </div>
+      </div>
+    </div>
+    <div class="player-sidebar" id="pSidebar">
+      <div class="sb-head"><span>Steps Overview</span><span id="sbCnt" style="color:var(--muted)"></span></div>
+      <div class="sb-steps" id="stepsList"></div>
+    </div>
+    <div class="ai-panel" id="aiPanel">
+      <div class="ai-head">
+        <div class="ai-head-title"><div class="ai-dot"></div>AI Assistant</div>
+        <button onclick="toggleAI()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <div class="ai-msgs" id="aiMsgs"><div class="ai-msg bot">👋 Hi! I'm your Seoul Dak training assistant. Ask me anything about this step!</div></div>
+      <div class="ai-quick" id="aiQuick">
+        <button class="ai-qbtn" onclick="sendAI('Explain this step in more detail')">💡 Explain in more detail</button>
+        <button class="ai-qbtn" onclick="sendAI('What could go wrong here?')">⚠️ What could go wrong?</button>
+        <button class="ai-qbtn" onclick="sendAI('Give me a practical tip for this step')">🌟 Give me a tip</button>
+      </div>
+      <div class="ai-inp-wrap">
+        <textarea class="ai-inp" id="aiInp" placeholder="Ask anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIInput();}"></textarea>
+        <button class="ai-send" onclick="sendAIInput()">➤</button>
+      </div>
+    </div>
+  </div>
+  <div class="player-bottom">
+    <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()"><svg id="voiceIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    <div class="caption-txt" id="capTxt">Loading...</div>
+
+    <div class="auto-tog" onclick="toggleAuto()"><div class="tog" id="autoTog"></div><span class="auto-lbl">Auto</span></div>
+    <button class="ctrl-btn" id="btnPrev" onclick="prevStep()">← Prev</button>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="step-ctr" id="stepCtr">1 / 1</span>
+    <button class="ctrl-btn nxt" id="btnNext" onclick="nextStep()">Next →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='/api';
+let allVids=[],allCats=[],steps=[],idx=0,autoNarrate=true,speaking=false,timer=null,timerTot=0,aiHistory=[],sbOpen=true,aiOpen=false,vidData=null,ttsLang='en';
+
+async function init(){
+  const[cr,vr]=await Promise.all([fetch(`${API}/categories`).then(r=>r.json()).catch(()=>[]),fetch(`${API}/videos`).then(r=>r.json()).catch(()=>[])]);
+  allCats=cr;allVids=vr;
+  document.getElementById('hV').textContent=vr.length;
+  document.getElementById('hC').textContent=cr.length;
+  document.getElementById('hS').textContent=vr.reduce((a,v)=>a+(v.step_count||0),0);
+  document.getElementById('cntAll').textContent=vr.length;
+  renderFilters();renderVideos(vr);
+}
+
+function renderFilters(){
+  const f=document.getElementById('filters');
+  allCats.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='filter-pill';b.dataset.cat=c.name;
+    b.innerHTML=`${c.icon||'📁'} ${c.name} <span class="cnt">${c.video_count||0}</span>`;
+    b.onclick=()=>filterCat(b,c.name);f.appendChild(b);
+  });
+}
+
+function filterCat(btn,cat){
+  document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('content').innerHTML='<div class="loading-state"><div class="spin"></div></div>';
+  const url=cat==='all'?`${API}/videos`:`${API}/videos?category=${encodeURIComponent(cat)}`;
+  fetch(url).then(r=>r.json()).then(v=>{allVids=v;renderVideos(v);}).catch(()=>{});
+}
+
+function filterSearch(q){
+  if(!q.trim()){renderVideos(allVids);return;}
+  renderVideos(allVids.filter(v=>v.title.toLowerCase().includes(q.toLowerCase())||(v.description||'').toLowerCase().includes(q.toLowerCase())));
+}
+
+function renderVideos(vids){
+  const c=document.getElementById('content');
+  if(!vids||!vids.length){c.innerHTML=`<div class="empty"><div class="empty-icon">📚</div><h3>No guides found</h3><p>Check back soon for new training content</p></div>`;return;}
+  const groups={};
+  vids.forEach(v=>{const cat=v.category_name||'General';if(!groups[cat])groups[cat]={icon:v.category_icon||'📁',vids:[]};groups[cat].vids.push(v);});
+  c.innerHTML=Object.entries(groups).map(([cat,d])=>`
+    <div class="sec-label">${d.icon} ${cat}</div>
+    <div class="grid">${d.vids.map(v=>`
+      <div class="card" onclick="openVideo('${v.id}')">
+        <div class="card-thumb" id="thumb-${v.id}">
+          <canvas id="canvas-${v.id}" width="540" height="300"></canvas>
+          <div class="card-overlay"><div class="play-btn"></div><div class="card-overlay-txt">Start Training</div></div>
+          ${v.step_count>0?`<div class="card-steps-badge">${v.step_count} steps</div>`:''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${v.title}</div>
+          ${v.description?`<div class="card-desc">${v.description}</div>`:''}
+          <div class="card-meta"><span>${v.step_count||0} steps</span><span>${d.icon} ${cat}</span></div>
+        </div>
+      </div>`).join('')}
+    </div>`).join('');
+
+  // Generate thumbnails after DOM is ready
+  requestAnimationFrame(()=>{
+    vids.forEach(v=>generateThumb(v));
+  });
+}
+
+// ── AUTO THUMBNAIL GENERATOR ──
+const THUMB_COLORS=[['#1a0805','#E8321A'],['#050d1a','#3B82F6'],['#0a1a05','#22C55E'],['#1a1005','#F5A623'],['#12051a','#A855F7'],['#0a1515','#06B6D4']];
+function generateThumb(v){
+  const canvas=document.getElementById(`canvas-${v.id}`);if(!canvas)return;
+  const ctx=canvas.getContext('2d');const W=540,H=300;
+  const ci=Math.abs((v.category_name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0))%THUMB_COLORS.length;
+  const[bg,accent]=THUMB_COLORS[ci];
+  // BG gradient
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,bg);g.addColorStop(1,'#0d0d0d');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.03)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Glow circle
+  const rg=ctx.createRadialGradient(W*0.8,H*0.3,0,W*0.8,H*0.3,130);
+  rg.addColorStop(0,accent+'25');rg.addColorStop(1,'transparent');
+  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  // Bottom bar
+  ctx.fillStyle=accent;ctx.fillRect(0,H-4,W,4);
+  // Category pill
+  const catName=v.category_name||'General';const catIcon=v.category_icon||'🎬';
+  ctx.fillStyle=accent+'30';rRect(ctx,24,24,170,28,14);ctx.fill();
+  ctx.fillStyle=accent;ctx.font='bold 11px sans-serif';
+  ctx.fillText((catIcon+' '+catName).toUpperCase().substring(0,24),38,43);
+  // Steps badge
+  if(v.step_count>0){ctx.fillStyle='rgba(0,0,0,0.65)';rRect(ctx,W-92,20,72,26,13);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.7)';ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.fillText(`${v.step_count} STEPS`,W-56,37);ctx.textAlign='left';}
+  // Big icon watermark
+  ctx.font='72px serif';ctx.globalAlpha=0.12;ctx.fillText(catIcon,W-115,H-14);ctx.globalAlpha=1;
+  // Title
+  ctx.fillStyle='#ffffff';ctx.font='bold 20px sans-serif';
+  const words=v.title.split(' ');let line='',lines=[];
+  words.forEach(w=>{const t=line+w+' ';if(ctx.measureText(t).width>W-52&&line){lines.push(line.trim());line=w+' ';}else line=t;});
+  lines.push(line.trim());lines=lines.slice(0,3);
+  const sy=H-28-(lines.length)*28-16;lines.forEach((l,i)=>ctx.fillText(l,24,sy+i*30));
+  // Description
+  if(v.description){ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='12px sans-serif';ctx.fillText((v.description||'').substring(0,58)+(v.description?.length>58?'...':''),24,H-18);}
+  // Watermark
+  ctx.fillStyle='rgba(255,255,255,0.06)';ctx.textAlign='right';ctx.font='bold 13px sans-serif';ctx.fillText('SEOUL DAK',W-20,H-10);ctx.textAlign='left';
+}
+function rRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
+
+async function openVideo(id){
+  try{
+    const r=await fetch(`${API}/videos/${id}`);
+    vidData=await r.json();steps=vidData.steps||[];idx=0;aiHistory=[];
+    document.getElementById('pCat').textContent=(vidData.category_icon||'')+' '+(vidData.category_name||'');
+    document.getElementById('pTitle').textContent=vidData.title;
+    document.getElementById('aiMsgs').innerHTML=`<div class="ai-msg bot">👋 Hi! I'm your Seoul Dak training assistant for "<strong>${vidData.title}</strong>". Ask me anything!</div>`;
+    document.getElementById('cScreen').classList.remove('show');
+    document.getElementById('stageWrap').style.display='';
+    document.getElementById('autoTog').classList.add('on');
+    document.getElementById('playerModal').classList.add('open');
+    renderSidebar();
+    if(steps.length)renderStep(0);
+    else document.getElementById('capTxt').textContent='No steps added yet.';
+  }catch(e){showToast('Failed to load guide');}
+}
+
+function renderStep(i){
+  stopTimer();idx=i;
+  const s=steps[i];if(!s)return;
+  const img=document.getElementById('stepImage');
+  img.style.opacity='0';
+  setTimeout(()=>{
+    if(s.img_url){img.src=s.img_url;img.style.display='block';document.getElementById('noImgPh').style.display='none';img.onload=()=>{img.style.opacity='1';posOverlays(s);};}
+    else{img.style.display='none';document.getElementById('noImgPh').style.display='flex';document.getElementById('hlEl').style.display='none';document.getElementById('curEl').style.display='none';}
+  },150);
+
+  // Tooltip
+  const tip=document.getElementById('tipEl');tip.style.display='block';
+  document.getElementById('tipBadge').textContent=s.badge_text||`Step ${i+1}`;
+  document.getElementById('tipBadge').className='tip-badge'+(s.is_warning?' warn':s.banner_type==='success'?' ok':'');
+  document.getElementById('tipTitle').textContent=s.tooltip_title||s.label||'';
+  document.getElementById('tipBody').textContent=s.tooltip_body||'';
+  const side=s.tooltip_side||'bottom';
+  Object.assign(tip.style,{top:'auto',bottom:'auto',left:'auto',right:'auto',transform:'none'});
+  const pos={bottom:{bottom:'72px',left:'50%',transform:'translateX(-50%)'},top:{top:'16px',left:'50%',transform:'translateX(-50%)'},left:{left:'16px',top:'50%',transform:'translateY(-50%)'},right:{right:'16px',top:'50%',transform:'translateY(-50%)'}};
+  Object.assign(tip.style,pos[side]||pos.bottom);
+
+  // Banner
+  const ban=document.getElementById('banEl');
+  if(s.banner_type&&s.banner_text){
+    ban.style.display='flex';
+    const icons={info:'ℹ️',warning:'⚠️',success:'✅'};
+    ban.className=`banner ${s.banner_type==='warning'?'bot warn':s.banner_type==='success'?'top ok':'top info'}`;
+    ban.innerHTML=`${icons[s.banner_type]||'ℹ️'} ${s.banner_text}`;
+  }else ban.style.display='none';
+
+  // Caption + voice
+  const cap=s.audio_text||s.label||`Step ${i+1}`;
+  document.getElementById('capTxt').textContent=cap;
+  stopSpeaking();
+  if(autoNarrate)setTimeout(()=>speak(getStepText(s)),500);
+
+  // Progress
+  const pct=steps.length>1?(i/(steps.length-1))*100:100;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('stepCtr').textContent=`${i+1} / ${steps.length}`;
+  document.getElementById('btnPrev').disabled=i===0;
+  document.getElementById('btnNext').textContent=i===steps.length-1?'Finish ✓':'Next →';
+  renderSidebar();
+  const el=document.getElementById(`si${i}`);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  startTimer(s.duration||10000);
+}
+
+function posOverlays(s){
+  requestAnimationFrame(()=>{
+    const img=document.getElementById('stepImage');
+    const hl=document.getElementById('hlEl'),cur=document.getElementById('curEl');
+    const iw=img.offsetWidth,ih=img.offsetHeight;
+    if(!iw||!ih)return;
+    if(s.hl_w&&s.hl_h){
+      hl.style.display='block';hl.className='hl'+(s.is_warning?' warn':'');
+      hl.style.left=(s.hl_x/100*iw)+'px';hl.style.top=(s.hl_y/100*ih)+'px';
+      hl.style.width=(s.hl_w/100*iw)+'px';hl.style.height=(s.hl_h/100*ih)+'px';
+    } else { hl.style.display='none'; }
+    cur.style.display='block';
+    cur.style.left=(s.cursor_x/100*iw)+'px';
+    cur.style.top=(s.cursor_y/100*ih)+'px';
+  });
+}
+
+function renderSidebar(){
+  document.getElementById('sbCnt').textContent=`${steps.length} steps`;
+  document.getElementById('stepsList').innerHTML=steps.map((s,i)=>`
+    <div class="step-item ${i===idx?'active':i<idx?'done':''}" id="si${i}" onclick="goStep(${i})">
+      <div class="snum">${i<idx?'✓':i+1}</div>
+      <div class="stxt">
+        <div class="slbl">${s.label||`Step ${i+1}`}</div>
+        ${s.tooltip_body?`<div class="sdesc">${s.tooltip_body}</div>`:''}
+        <div class="sdur">${Math.round((s.duration||10000)/1000)}s</div>
+      </div>
+    </div>`).join('');
+}
+
+function nextStep(){stopTimer();if(idx<steps.length-1)renderStep(idx+1);else{document.getElementById('stageWrap').style.display='none';document.getElementById('cScreen').classList.add('show');stopSpeaking();}}
+function prevStep(){stopTimer();if(idx>0)renderStep(idx-1);}
+function goStep(i){stopTimer();renderStep(i);}
+function restartGuide(){document.getElementById('stageWrap').style.display='';document.getElementById('cScreen').classList.remove('show');renderStep(0);}
+function closePlayer(){stopTimer();stopSpeaking();document.getElementById('playerModal').classList.remove('open');}
+
+function toggleSidebar(){sbOpen=!sbOpen;document.getElementById('pSidebar').classList.toggle('hide',!sbOpen);document.getElementById('btnSB').classList.toggle('on',sbOpen);}
+function toggleAI(){aiOpen=!aiOpen;document.getElementById('aiPanel').classList.toggle('open',aiOpen);document.getElementById('btnAI').classList.toggle('on',aiOpen);}
+function toggleFS(){
+  if(!document.fullscreenElement){document.getElementById('playerModal').requestFullscreen();document.getElementById('btnFS').textContent='⛶ Exit';}
+  else{document.exitFullscreen();document.getElementById('btnFS').textContent='⛶ Fullscreen';}
+}
+
+function startTimer(ms){
+  const timerEl=document.getElementById('timerEl'),timerNum=document.getElementById('timerNum'),circ=document.getElementById('timerCirc');
+  const circ_len=2*Math.PI*19;timerTot=Math.round(ms/1000);let rem=timerTot;
+  timerEl.style.display='flex';timerNum.textContent=rem;circ.style.strokeDashoffset=0;
+  timer=setInterval(()=>{rem--;timerNum.textContent=rem;circ.style.strokeDashoffset=(circ_len*(1-rem/timerTot));if(rem<=0){stopTimer();nextStep();}},1000);
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}document.getElementById('timerEl').style.display='none';}
+
+// ── ENGLISH VOICE ──
+function getStepText(s){ return s.audio_text || s.label || ''; }
+
+function toggleAuto(){autoNarrate=!autoNarrate;document.getElementById('autoTog').classList.toggle('on',autoNarrate);if(autoNarrate&&steps[idx])speak(getStepText(steps[idx]));}
+function toggleVoice(){if(speaking)stopSpeaking();else if(steps[idx])speak(getStepText(steps[idx]));}
+
+let ttsAudio=null;
+let ttsCache={};
+
+function toggleLang(){
+  ttsLang=ttsLang==='en'?'hi':'en';
+  const lb=document.getElementById('langBtn');
+  if(lb){lb.textContent=ttsLang.toUpperCase();lb.classList.toggle('hi',ttsLang==='hi');}
+  ttsCache={};
+  stopSpeaking();
+  if(autoNarrate&&steps[idx])speak(getStepText(steps[idx]));
+}
+
+const SVG_VOL='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SVG_MUTE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+const SVG_LOAD='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin-ico"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>';
+function setVoiceBtn(state){const b=document.getElementById('voiceBtn');if(!b)return;if(state==='load'){b.innerHTML=SVG_LOAD;b.classList.add('spk');}else if(state==='mute'){b.innerHTML=SVG_MUTE;b.classList.add('spk');}else{b.innerHTML=SVG_VOL;b.classList.remove('spk');}}
+
+async function speak(text){
+  if(!text)return;stopSpeaking();
+  setVoiceBtn('load');
+  speaking=true;
+  try{
+    const cacheKey=ttsLang+'_'+text;
+    let url=ttsCache[cacheKey];
+    if(!url){
+      const r=await fetch('/api/tts/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,lang:ttsLang})});
+      if(!r.ok)throw new Error('TTS failed');
+      const blob=await r.blob();
+      url=URL.createObjectURL(blob);
+      ttsCache[cacheKey]=url;
+    }
+    ttsAudio=new Audio(url);
+    ttsAudio.onplay=()=>{speaking=true;setVoiceBtn('mute');};
+    ttsAudio.onended=ttsAudio.onerror=()=>{speaking=false;setVoiceBtn('vol');ttsAudio=null;};
+    ttsAudio.play();
+  }catch(e){
+    console.error('TTS error:',e);
+    speaking=false;setVoiceBtn('vol');
+  }
+}
+function stopSpeaking(){if(ttsAudio){ttsAudio.pause();ttsAudio.currentTime=0;ttsAudio=null;}speaking=false;setVoiceBtn('vol');}
+
+// AI CHAT
+async function sendAIInput(){const inp=document.getElementById('aiInp');const m=inp.value.trim();if(!m)return;inp.value='';await sendAI(m);}
+async function sendAI(msg){
+  const msgs=document.getElementById('aiMsgs');
+  document.getElementById('aiQuick').style.display='none';
+  msgs.innerHTML+=`<div class="ai-msg usr">${msg}</div><div class="ai-msg bot" id="aiTyping">⏳ Thinking...</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  const s=steps[idx];
+  const ctx=`Training: "${vidData?.title||''}" | Category: ${vidData?.category_name||''} | Step ${idx+1}/${steps.length}: "${s?.label||''}" | Description: "${s?.tooltip_body||''}" | Narration: "${s?.audio_text||''}" ${s?.is_warning?'| WARNING STEP':''}`;
+  aiHistory.push({role:'user',content:`Context: ${ctx}\n\nQuestion: ${msg}`});
+  try{
+    const r=await fetch('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:aiHistory,system:'You are a helpful training assistant for Seoul Dak Korean Food Company. Help restaurant staff understand their training. Be friendly, concise, practical. Staff may be from UAE, KSA, India, Korea. Keep answers to 2-4 sentences max. Simple English.'})});
+    const d=await r.json();
+    const reply=d.reply||d.error||'Sorry, could not get a response.';
+    aiHistory.push({role:'assistant',content:reply});
+    document.getElementById('aiTyping').outerHTML=`<div class="ai-msg bot">${reply}</div>`;
+  }catch(e){document.getElementById('aiTyping').outerHTML=`<div class="ai-msg bot">Sorry, AI is unavailable right now.</div>`;}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.className='toast',3000);}
+
+window.addEventListener('resize',()=>{ if(steps[idx])posOverlays(steps[idx]); });
+
+init();
+</script>
+</body>
+</html>

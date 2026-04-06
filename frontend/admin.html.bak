@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seoul Dak — Korean Food Company | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8321A;
+    --orange: #FF6B2B;
+    --gold: #F5A623;
+    --dark: #0F0F0F;
+    --dark2: #1A1A1A;
+    --dark3: #242424;
+    --dark4: #2E2E2E;
+    --text: #F0EDE8;
+    --muted: #888;
+    --border: #2E2E2E;
+    --green: #34C759;
+    --blue: #0A84FF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* ============ LOGIN ============ */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a0a06 0%, #0f0f0f 70%);
+    padding: 24px;
+  }
+  .login-box {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .login-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .login-logo span { color: var(--gold); -webkit-text-fill-color: var(--gold); }
+  .login-sub { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 32px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--orange); }
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: var(--red);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: var(--orange); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .login-logo-img { height: 60px; object-fit: contain; margin-bottom: 12px; display: block; }
+  .login-footer {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .login-err { color: #FF3B30; font-size: 12px; margin-top: 12px; text-align: center; }
+
+  /* ============ APP SHELL ============ */
+  #appShell { display: none; height: 100vh; flex-direction: column; }
+  #appShell.show { display: flex; }
+
+  .top-bar {
+    height: 56px;
+    background: var(--dark2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .top-logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; background: linear-gradient(135deg, var(--red), var(--orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .top-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); background: var(--dark3); border: 1px solid var(--border); padding: 2px 10px; border-radius: 20px; }
+  .top-spacer { flex: 1; }
+  .top-user { font-size: 13px; color: var(--muted); }
+  .top-logout { padding: 6px 14px; background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Sans'; transition: all 0.2s; }
+  .top-logout:hover { border-color: var(--red); color: var(--red); }
+
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--dark2);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--dark3); color: var(--text); }
+  .nav-item.active { background: rgba(232,50,26,0.1); color: var(--text); border-color: rgba(232,50,26,0.3); }
+  .nav-icon { font-size: 16px; }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 4px; }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; padding: 28px; }
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--dark3); color: var(--text); font-size: 13px; font-family: 'DM Sans'; cursor: pointer; transition: all 0.2s; }
+  .btn:hover { border-color: var(--orange); }
+  .btn-red { background: var(--red); border-color: var(--red); color: white; }
+  .btn-red:hover { background: var(--orange); border-color: var(--orange); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-danger { border-color: #FF3B30; color: #FF3B30; }
+  .btn-danger:hover { background: #FF3B30; color: white; }
+  .btn-green { background: var(--green); border-color: var(--green); color: white; }
+  .btn-green:hover { opacity: 0.9; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--orange); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+
+  /* TABLES */
+  .table-wrap { background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(46,46,46,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(52,199,89,0.15); color: var(--green); }
+  .badge-gray { background: var(--dark3); color: var(--muted); }
+
+  /* FORMS */
+  .form-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .form-card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group-inline { margin-bottom: 14px; }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .form-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .form-check input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--red); }
+
+  /* VIDEO BUILDER */
+  .steps-builder { }
+  .step-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .step-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .step-card-num { width: 28px; height: 28px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .step-card-title { font-size: 13px; font-weight: 600; flex: 1; }
+  .step-img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--border); display: none; }
+  .ai-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(10,132,255,0.1); border: 1px solid rgba(10,132,255,0.3); border-radius: 8px; color: var(--blue); font-size: 12px; cursor: pointer; font-family: 'DM Sans'; transition: all 0.2s; }
+  .ai-btn:hover { background: rgba(10,132,255,0.2); }
+  .ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ai-loading { color: var(--blue); font-size: 12px; }
+
+  /* LOADING STATE */
+  .loading-state { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; padding: 32px; justify-content: center; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 9999;
+    pointer-events: none;
+    max-width: 320px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: #FF3B30; }
+
+  /* MODAL */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 500; display: none; align-items: center; justify-content: center; padding: 24px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .modal-close:hover { color: var(--text); }
+
+  .empty-row { text-align: center; padding: 48px; color: var(--muted); font-size: 14px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* AI GENERATE MODAL */
+  .ai-modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:600;display:none;align-items:center;justify-content:center;padding:24px; }
+  .ai-modal-overlay.open { display:flex; }
+  .ai-modal { background:var(--dark2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:600px;overflow:hidden; }
+  .ai-modal-header { padding:24px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(232,50,26,0.1),transparent); }
+  .ai-modal-title { font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:4px; }
+  .ai-modal-sub { font-size:12px;color:var(--muted); }
+  .ai-modal-body { padding:24px; }
+  .ai-modal-footer { padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px; }
+
+  /* GENERATING ANIMATION */
+  .gen-progress { padding:32px;text-align:center;display:none; }
+  .gen-progress.show { display:block; }
+  .gen-dots { display:flex;justify-content:center;gap:8px;margin-bottom:16px; }
+  .gen-dot { width:10px;height:10px;background:var(--red);border-radius:50%;animation:genBounce 1.2s infinite; }
+  .gen-dot:nth-child(2) { animation-delay:0.2s; }
+  .gen-dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes genBounce { 0%,80%,100%{transform:scale(0.8);opacity:0.5} 40%{transform:scale(1.2);opacity:1} }
+  .gen-text { color:var(--muted);font-size:14px; }
+
+  /* EXPORT BTN */
+  .btn-export { background:linear-gradient(135deg,#1a3a1a,#0d2b0d);border-color:#34C759;color:#34C759; }
+  .btn-export:hover { background:#34C759;color:white; }
+
+  /* STEP PREVIEW */
+  .preview-step { background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start; }
+  .preview-num { width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0; }
+  .preview-label { font-size:12px;font-weight:600; }
+  .preview-audio { font-size:11px;color:var(--muted);margin-top:3px; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="/logo.png" alt="Seoul Dak" class="login-logo-img" onerror="this.style.display='none'">
+    <div class="login-logo">Seoul<span>Dak</span></div>
+    <div class="login-sub">Korean Food Company — Admin</div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" id="loginEmail" placeholder="admin@seouldk.com" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-footer">
+      <div class="login-footer-brand">Seoul Dak — Korean Food Company</div>
+      UAE <span style="margin:0 6px;color:var(--border)">|</span>
+      KSA <span style="margin:0 6px;color:var(--border)">|</span>
+      INDIA <span style="margin:0 6px;color:var(--border)">|</span>
+      KOREA
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appShell">
+  <div class="top-bar">
+    <img src="/logo.png" alt="Seoul Dak" style="height:32px;object-fit:contain;margin-right:10px" onerror="this.style.display='none'">
+    <div class="top-logo">SeoulDak</div>
+    <div class="top-badge">Korean Food Co.</div>
+    <div class="top-spacer"></div>
+    <div class="top-user" id="topUser"></div>
+    <button class="top-logout" onclick="logout()">Sign Out</button>
+  </div>
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="nav-item active" onclick="showPage('dashboard', this)"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('videos', this)"><span class="nav-icon">🎬</span> Videos</div>
+      <div class="nav-item" onclick="showPage('newVideo', this)"><span class="nav-icon">➕</span> Add Video</div>
+      <div class="nav-divider"></div>
+      <div class="nav-item" onclick="showPage('categories', this)"><span class="nav-icon">📁</span> Categories</div>
+    </div>
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-sub">Overview of your training content</div>
+          </div>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="stat-val" id="statVideos">—</div><div class="stat-label">Total Videos</div></div>
+          <div class="stat-card"><div class="stat-val" id="statCats">—</div><div class="stat-label">Categories</div></div>
+          <div class="stat-card"><div class="stat-val" id="statSteps">—</div><div class="stat-label">Total Steps</div></div>
+        </div>
+        <div class="page-header" style="margin-bottom:16px">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted)">Recent Videos</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Steps</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="dashVideos"><tr><td colspan="5" class="empty-row"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div class="page" id="page-videos">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Videos</div>
+            <div class="page-sub">Manage all training guides</div>
+          </div>
+          <button class="btn btn-red" onclick="showPage('newVideo', document.querySelector('.nav-item:nth-child(3)'))">+ Add Video</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Steps</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="videosTable"><tr><td colspan="5" class="empty-row"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADD / EDIT VIDEO -->
+      <div class="page" id="page-newVideo">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="videoFormTitle">Add Video</div>
+            <div class="page-sub">Create a new training guide with steps</div>
+          </div>
+          <button class="btn" onclick="showPage('videos', document.querySelector('.nav-item:nth-child(2)'))">← Back</button>
+        </div>
+        <input type="hidden" id="editVideoId">
+        <div class="form-card">
+          <div class="form-card-title">Video Details</div>
+          <div class="form-row">
+            <div class="form-group-inline">
+              <label class="form-label">Title *</label>
+              <input class="form-input" type="text" id="vTitle" placeholder="e.g. How to take an order on Zomato">
+            </div>
+            <div class="form-group-inline">
+              <label class="form-label">Category *</label>
+              <select class="form-input form-select" id="vCategory"></select>
+            </div>
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">Description</label>
+            <textarea class="form-input form-textarea" id="vDesc" placeholder="Brief description of this training guide"></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-red" onclick="saveVideo()">Save Video & Add Steps</button>
+            <button class="btn" style="background:linear-gradient(135deg,rgba(10,132,255,0.15),transparent);border-color:rgba(10,132,255,0.4);color:var(--blue)" onclick="openAIGenerateModal()">✨ Generate Full Video with AI</button>
+          </div>
+        </div>
+
+        <!-- STEPS BUILDER (shown after video saved) -->
+        <div id="stepsSection" style="display:none">
+          <div class="page-header" style="margin-top:8px">
+            <div style="font-size:13px;font-weight:600">Steps <span style="color:var(--muted);font-size:11px" id="stepsCount"></span></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-export" onclick="exportMP4()" id="exportBtn">📹 Export MP4</button>
+              <button class="btn" onclick="addStep()">+ Add Step</button>
+              <button class="btn btn-red" onclick="saveAllSteps()">💾 Save All Steps</button>
+            </div>
+          </div>
+          <div id="stepsBuilder"></div>
+          <button class="btn" onclick="addStep()" style="width:100%;margin-top:8px;border-style:dashed">+ Add Another Step</button>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="page" id="page-categories">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Categories</div>
+            <div class="page-sub">Manage training categories</div>
+          </div>
+          <button class="btn btn-red" onclick="openCatModal()">+ Add Category</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Icon</th><th>Name</th><th>Videos</th><th>Sort</th><th>Actions</th></tr></thead>
+            <tbody id="catsTable"><tr><td colspan="5" class="empty-row"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="modal-bg" id="catModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="catModalTitle">Add Category</span>
+      <button class="modal-close" onclick="closeCatModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="catEditId">
+      <div class="form-group-inline">
+        <label class="form-label">Icon (emoji)</label>
+        <input class="form-input" type="text" id="catIcon" placeholder="📁" maxlength="4">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">Name *</label>
+        <input class="form-input" type="text" id="catName" placeholder="e.g. Kitchen Operations">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">Sort Order</label>
+        <input class="form-input" type="number" id="catSort" value="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeCatModal()">Cancel</button>
+      <button class="btn btn-red" onclick="saveCat()">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI GENERATE MODAL -->
+<div class="ai-modal-overlay" id="aiGenerateModal">
+  <div class="ai-modal">
+    <div class="ai-modal-header">
+      <div class="ai-modal-title">✨ AI Video Generator</div>
+      <div class="ai-modal-sub">Describe the training and AI will build all steps automatically</div>
+    </div>
+    <div class="ai-modal-body" id="aiModalBody">
+      <div class="form-group-inline">
+        <label class="form-label">What is this training about? *</label>
+        <textarea class="form-input" id="aiDesc" style="min-height:80px" placeholder="e.g. How to accept and process a Zomato delivery order from receiving the notification to handing to the rider"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Number of Steps</label>
+          <select class="form-input form-select" id="aiNumSteps">
+            <option value="4">4 steps</option>
+            <option value="6" selected>6 steps</option>
+            <option value="8">8 steps</option>
+            <option value="10">10 steps</option>
+            <option value="12">12 steps</option>
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Language / Region</label>
+          <select class="form-input form-select" id="aiRegion">
+            <option value="UAE">🇦🇪 UAE</option>
+            <option value="KSA">🇸🇦 KSA</option>
+            <option value="India">🇮🇳 India</option>
+            <option value="Korea">🇰🇷 Korea</option>
+          </select>
+        </div>
+      </div>
+      <!-- PREVIEW -->
+      <div id="aiPreview" style="display:none;margin-top:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:12px">Generated Steps Preview</div>
+        <div id="aiPreviewSteps" style="max-height:300px;overflow-y:auto"></div>
+        <div style="margin-top:12px;padding:12px;background:rgba(52,199,89,0.1);border:1px solid rgba(52,199,89,0.3);border-radius:8px;font-size:12px;color:var(--green)">
+          ✅ Steps generated! Click "Use These Steps" to apply them to your video.
+        </div>
+      </div>
+    </div>
+    <!-- GENERATING ANIMATION -->
+    <div class="gen-progress" id="genProgress">
+      <div class="gen-dots"><div class="gen-dot"></div><div class="gen-dot"></div><div class="gen-dot"></div></div>
+      <div class="gen-text" id="genText">AI is creating your training steps...</div>
+    </div>
+    <div class="ai-modal-footer">
+      <button class="btn" onclick="closeAIModal()">Cancel</button>
+      <button class="btn" style="border-color:var(--blue);color:var(--blue)" id="aiGenerateBtn" onclick="runAIGenerate()">✨ Generate Steps</button>
+      <button class="btn btn-green" id="aiUseBtn" style="display:none" onclick="useAISteps()">✅ Use These Steps</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('sdk_token') || '';
+let ME = JSON.parse(localStorage.getItem('sdk_me') || 'null');
+let categories = [];
+let stepData = [];
+let currentVideoId = null;
+
+// ======== AUTH ========
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  if (!email || !pass) return;
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  document.getElementById('loginErr').textContent = '';
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Login failed');
+    TOKEN = d.token;
+    ME = d.admin;
+    localStorage.setItem('sdk_token', TOKEN);
+    localStorage.setItem('sdk_me', JSON.stringify(ME));
+    showApp();
+  } catch(e) {
+    document.getElementById('loginErr').textContent = e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign In';
+  }
+}
+
+function logout() {
+  TOKEN = ''; ME = null;
+  localStorage.removeItem('sdk_token');
+  localStorage.removeItem('sdk_me');
+  document.getElementById('appShell').classList.remove('show');
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function authHeaders() {
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` };
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').classList.add('show');
+  document.getElementById('topUser').textContent = ME?.name || '';
+  loadDashboard();
+  loadCategories();
+}
+
+// ======== INIT ========
+window.onload = () => {
+  if (TOKEN && ME) showApp();
+};
+
+// ======== NAVIGATION ========
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'videos') loadVideosTable();
+  if (name === 'categories') loadCatsTable();
+  if (name === 'newVideo') { resetVideoForm(); loadCategoriesSelect(); }
+}
+
+// ======== DASHBOARD ========
+async function loadDashboard() {
+  try {
+    const [vr, cr] = await Promise.all([
+      fetch(`${API}/videos`, { headers: authHeaders() }),
+      fetch(`${API}/categories`, { headers: authHeaders() })
+    ]);
+    const videos = await vr.json();
+    const cats = await cr.json();
+    document.getElementById('statVideos').textContent = videos.length || 0;
+    document.getElementById('statCats').textContent = cats.length || 0;
+    const totalSteps = videos.reduce((a, v) => a + (v.step_count || 0), 0);
+    document.getElementById('statSteps').textContent = totalSteps;
+
+    const tbody = document.getElementById('dashVideos');
+    if (!videos.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-row">No videos yet</td></tr>'; return; }
+    tbody.innerHTML = videos.slice(0, 8).map(v => `
+      <tr>
+        <td><strong>${v.title}</strong></td>
+        <td>${v.category_icon || ''} ${v.category_name || '—'}</td>
+        <td>${v.step_count || 0}</td>
+        <td><span class="badge ${v.published ? 'badge-green' : 'badge-gray'}">${v.published ? 'Published' : 'Draft'}</span></td>
+        <td><button class="btn btn-sm" onclick="editVideo('${v.id}')">Edit</button></td>
+      </tr>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+// ======== CATEGORIES ========
+async function loadCategories() {
+  try {
+    const r = await fetch(`${API}/categories`, { headers: authHeaders() });
+    categories = await r.json();
+  } catch(e) {}
+}
+
+async function loadCategoriesSelect() {
+  await loadCategories();
+  const sel = document.getElementById('vCategory');
+  sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.icon || ''} ${c.name}</option>`).join('');
+}
+
+async function loadCatsTable() {
+  const r = await fetch(`${API}/categories`, { headers: authHeaders() });
+  categories = await r.json();
+  const tbody = document.getElementById('catsTable');
+  if (!categories.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-row">No categories yet</td></tr>'; return; }
+  tbody.innerHTML = categories.map(c => `
+    <tr>
+      <td style="font-size:20px">${c.icon || '📁'}</td>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.video_count || 0}</td>
+      <td>${c.sort_order}</td>
+      <td style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="editCat('${c.id}','${c.name}','${c.icon||''}',${c.sort_order})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCat('${c.id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function openCatModal(id, name, icon, sort) {
+  document.getElementById('catEditId').value = id || '';
+  document.getElementById('catName').value = name || '';
+  document.getElementById('catIcon').value = icon || '📁';
+  document.getElementById('catSort').value = sort || 0;
+  document.getElementById('catModalTitle').textContent = id ? 'Edit Category' : 'Add Category';
+  document.getElementById('catModal').classList.add('open');
+}
+function closeCatModal() { document.getElementById('catModal').classList.remove('open'); }
+function editCat(id, name, icon, sort) { openCatModal(id, name, icon, sort); }
+
+async function saveCat() {
+  const id = document.getElementById('catEditId').value;
+  const body = {
+    name: document.getElementById('catName').value.trim(),
+    icon: document.getElementById('catIcon').value.trim(),
+    sort_order: parseInt(document.getElementById('catSort').value) || 0
+  };
+  if (!body.name) return showToast('Category name required', 'error');
+  try {
+    const url = id ? `${API}/categories/${id}` : `${API}/categories`;
+    const method = id ? 'PUT' : 'POST';
+    const r = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('Failed');
+    closeCatModal();
+    loadCatsTable();
+    loadCategories();
+    showToast('Category saved!', 'success');
+  } catch(e) { showToast('Error saving category', 'error'); }
+}
+
+async function deleteCat(id) {
+  if (!confirm('Delete this category?')) return;
+  try {
+    await fetch(`${API}/categories/${id}`, { method: 'DELETE', headers: authHeaders() });
+    loadCatsTable();
+    showToast('Category deleted');
+  } catch(e) { showToast('Error', 'error'); }
+}
+
+// ======== VIDEOS ========
+async function loadVideosTable() {
+  const r = await fetch(`${API}/videos`, { headers: authHeaders() });
+  const videos = await r.json();
+  const tbody = document.getElementById('videosTable');
+  if (!videos.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-row">No videos yet. Add your first one!</td></tr>'; return; }
+  tbody.innerHTML = videos.map(v => `
+    <tr>
+      <td><strong>${v.title}</strong>${v.description ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">${v.description.substring(0,60)}...</div>` : ''}</td>
+      <td>${v.category_icon || ''} ${v.category_name || '—'}</td>
+      <td>${v.step_count || 0}</td>
+      <td><span class="badge ${v.published ? 'badge-green' : 'badge-gray'}">${v.published ? 'Published' : 'Draft'}</span></td>
+      <td style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="editVideo('${v.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteVideo('${v.id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function editVideo(id) {
+  try {
+    const r = await fetch(`${API}/videos/${id}`, { headers: authHeaders() });
+    const data = await r.json();
+    await loadCategoriesSelect();
+    document.getElementById('editVideoId').value = data.id;
+    document.getElementById('vTitle').value = data.title;
+    document.getElementById('vDesc').value = data.description || '';
+    document.getElementById('vCategory').value = data.category_id || '';
+    document.getElementById('videoFormTitle').textContent = 'Edit Video';
+    showPage('newVideo', document.querySelector('.nav-item:nth-child(3)'));
+
+    // Load steps
+    currentVideoId = id;
+    stepData = (data.steps || []).map(s => ({...s}));
+    renderStepsBuilder();
+    document.getElementById('stepsSection').style.display = 'block';
+  } catch(e) { showToast('Error loading video', 'error'); }
+}
+
+async function deleteVideo(id) {
+  if (!confirm('Delete this video and all its steps?')) return;
+  try {
+    await fetch(`${API}/videos/${id}`, { method: 'DELETE', headers: authHeaders() });
+    loadVideosTable();
+    showToast('Video deleted');
+  } catch(e) { showToast('Error', 'error'); }
+}
+
+function resetVideoForm() {
+  document.getElementById('editVideoId').value = '';
+  document.getElementById('vTitle').value = '';
+  document.getElementById('vDesc').value = '';
+  document.getElementById('videoFormTitle').textContent = 'Add Video';
+  document.getElementById('stepsSection').style.display = 'none';
+  stepData = [];
+  currentVideoId = null;
+}
+
+async function saveVideo() {
+  const id = document.getElementById('editVideoId').value;
+  const body = {
+    title: document.getElementById('vTitle').value.trim(),
+    description: document.getElementById('vDesc').value.trim(),
+    category_id: document.getElementById('vCategory').value,
+    published: true
+  };
+  if (!body.title) return showToast('Title required', 'error');
+  try {
+    const url = id ? `${API}/videos/${id}` : `${API}/videos`;
+    const method = id ? 'PUT' : 'POST';
+    const r = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    currentVideoId = data.id;
+    document.getElementById('editVideoId').value = data.id;
+    document.getElementById('stepsSection').style.display = 'block';
+    showToast('Video saved! Now add steps.', 'success');
+    if (!stepData.length) addStep();
+  } catch(e) { showToast(e.message || 'Error saving', 'error'); }
+}
+
+// ======== STEPS ========
+function addStep() {
+  stepData.push({
+    label: '', audio_text: '', tooltip_title: '', tooltip_body: '',
+    tooltip_side: 'bottom', img_url: '', cursor_x: 50, cursor_y: 50,
+    hl_x: 30, hl_y: 30, hl_w: 30, hl_h: 20,
+    is_warning: false, is_click: true, duration: 8000,
+    badge_text: `Step ${stepData.length + 1}`, banner_type: '', banner_text: '',
+    _screenshot_base64: ''
+  });
+  renderStepsBuilder();
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.step-card');
+    if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+function removeStep(idx) {
+  if (!confirm('Remove this step?')) return;
+  stepData.splice(idx, 1);
+  renderStepsBuilder();
+}
+
+function renderStepsBuilder() {
+  const builder = document.getElementById('stepsBuilder');
+  document.getElementById('stepsCount').textContent = `(${stepData.length} steps)`;
+  if (!stepData.length) { builder.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:13px">No steps yet. Click "+ Add Step" above.</div>'; return; }
+
+  builder.innerHTML = stepData.map((s, i) => `
+    <div class="step-card" id="sc-${i}">
+      <div class="step-card-header">
+        <div class="step-card-num">${i + 1}</div>
+        <div class="step-card-title">Step ${i + 1}</div>
+        <div style="display:flex;gap:8px">
+          ${i > 0 ? `<button class="btn btn-sm" onclick="moveStep(${i},-1)">↑</button>` : ''}
+          ${i < stepData.length-1 ? `<button class="btn btn-sm" onclick="moveStep(${i},1)">↓</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="removeStep(${i})">✕</button>
+        </div>
+      </div>
+
+      <!-- Screenshot Upload -->
+      <div style="margin-bottom:12px">
+        <label class="form-label">Screenshot</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="file" accept="image/*" id="file-${i}" style="display:none" onchange="handleScreenshot(${i}, this)">
+          <button class="btn btn-sm" onclick="document.getElementById('file-${i}').click()">📷 Upload Screenshot</button>
+          <button class="ai-btn" id="aibtn-${i}" onclick="generateWithAI(${i})" ${!s._screenshot_base64 && !s.img_url ? 'disabled' : ''}>
+            ✨ Auto-fill with AI
+          </button>
+          <span id="ailoading-${i}" class="ai-loading" style="display:none">⏳ Generating...</span>
+        </div>
+        ${s.img_url ? `<img src="${s.img_url}" class="step-img-preview" style="display:block;margin-top:8px">` : ''}
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group-inline">
+          <label class="form-label">Label</label>
+          <input class="form-input" type="text" value="${esc(s.label)}" oninput="updateStep(${i},'label',this.value)" placeholder="Short action label">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Badge Text</label>
+          <input class="form-input" type="text" value="${esc(s.badge_text)}" oninput="updateStep(${i},'badge_text',this.value)" placeholder="Step ${i+1}">
+        </div>
+      </div>
+
+      <div class="form-group-inline" style="margin-bottom:12px">
+        <label class="form-label">Narration / Caption</label>
+        <textarea class="form-input" style="min-height:60px" oninput="updateStep(${i},'audio_text',this.value)" placeholder="Full narration sentence for this step">${esc(s.audio_text)}</textarea>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group-inline">
+          <label class="form-label">Tooltip Title</label>
+          <input class="form-input" type="text" value="${esc(s.tooltip_title)}" oninput="updateStep(${i},'tooltip_title',this.value)" placeholder="Short heading">
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Tooltip Side</label>
+          <select class="form-input form-select" onchange="updateStep(${i},'tooltip_side',this.value)">
+            ${['bottom','top','left','right'].map(v => `<option value="${v}" ${s.tooltip_side===v?'selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group-inline" style="margin-bottom:12px">
+        <label class="form-label">Tooltip Body</label>
+        <textarea class="form-input" style="min-height:50px" oninput="updateStep(${i},'tooltip_body',this.value)" placeholder="1-2 sentence description">${esc(s.tooltip_body)}</textarea>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group-inline">
+          <label class="form-label">Cursor X% / Y%</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input class="form-input" type="number" value="${s.cursor_x||50}" oninput="updateStep(${i},'cursor_x',+this.value)" placeholder="50">
+            <input class="form-input" type="number" value="${s.cursor_y||50}" oninput="updateStep(${i},'cursor_y',+this.value)" placeholder="50">
+          </div>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Duration (ms)</label>
+          <input class="form-input" type="number" value="${s.duration||8000}" oninput="updateStep(${i},'duration',+this.value)" placeholder="8000">
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group-inline">
+          <label class="form-label">Highlight (X% Y% W% H%)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+            <input class="form-input" type="number" value="${s.hl_x||30}" oninput="updateStep(${i},'hl_x',+this.value)" placeholder="X">
+            <input class="form-input" type="number" value="${s.hl_y||30}" oninput="updateStep(${i},'hl_y',+this.value)" placeholder="Y">
+            <input class="form-input" type="number" value="${s.hl_w||30}" oninput="updateStep(${i},'hl_w',+this.value)" placeholder="W">
+            <input class="form-input" type="number" value="${s.hl_h||20}" oninput="updateStep(${i},'hl_h',+this.value)" placeholder="H">
+          </div>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Flags</label>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <label class="form-check"><input type="checkbox" ${s.is_warning?'checked':''} onchange="updateStep(${i},'is_warning',this.checked)"> ⚠️ Warning</label>
+            <label class="form-check"><input type="checkbox" ${s.is_click?'checked':''} onchange="updateStep(${i},'is_click',this.checked)"> 🖱️ Click</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group-inline">
+          <label class="form-label">Banner Type</label>
+          <select class="form-input form-select" onchange="updateStep(${i},'banner_type',this.value)">
+            <option value="" ${!s.banner_type?'selected':''}>None</option>
+            ${['info','warning','success'].map(v => `<option value="${v}" ${s.banner_type===v?'selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group-inline">
+          <label class="form-label">Banner Text</label>
+          <input class="form-input" type="text" value="${esc(s.banner_text)}" oninput="updateStep(${i},'banner_text',this.value)" placeholder="Banner message">
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateStep(idx, field, value) {
+  stepData[idx][field] = value;
+}
+
+function moveStep(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= stepData.length) return;
+  [stepData[idx], stepData[target]] = [stepData[target], stepData[idx]];
+  renderStepsBuilder();
+}
+
+async function handleScreenshot(idx, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    stepData[idx]._screenshot_base64 = base64;
+
+    // Upload to server
+    const formData = new FormData();
+    formData.append('screenshot', file);
+    try {
+      const r = await fetch(`${API}/videos/upload/screenshot`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${TOKEN}` },
+        body: formData
+      });
+      const d = await r.json();
+      if (d.url) {
+        stepData[idx].img_url = d.url;
+        showToast('Screenshot uploaded!', 'success');
+      }
+    } catch(e) {
+      // Store locally if upload fails
+      stepData[idx].img_url = e.target?.result || '';
+    }
+
+    document.getElementById(`aibtn-${idx}`).disabled = false;
+    renderStepsBuilder();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function generateWithAI(idx) {
+  const s = stepData[idx];
+  if (!s._screenshot_base64 && !s.img_url) return showToast('Upload a screenshot first', 'error');
+
+  const aibtn = document.getElementById(`aibtn-${idx}`);
+  const ailoading = document.getElementById(`ailoading-${idx}`);
+  aibtn.style.display = 'none';
+  ailoading.style.display = 'inline';
+
+  const desc = s.label || s.audio_text || `Step ${idx + 1} action`;
+
+  try {
+    const r = await fetch(`${API}/ai/generate-step`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        screenshot_base64: s._screenshot_base64,
+        step_description: desc,
+        step_number: idx + 1,
+        total_steps: stepData.length
+      })
+    });
+    const data = await r.json();
+    if (r.ok) {
+      Object.assign(stepData[idx], data);
+      renderStepsBuilder();
+      showToast('✨ AI filled in the step details!', 'success');
+    } else {
+      showToast(data.error || 'AI failed', 'error');
+    }
+  } catch(e) {
+    showToast('AI request failed', 'error');
+  } finally {
+    const btn = document.getElementById(`aibtn-${idx}`);
+    const loading = document.getElementById(`ailoading-${idx}`);
+    if (btn) btn.style.display = 'flex';
+    if (loading) loading.style.display = 'none';
+  }
+}
+
+async function saveAllSteps() {
+  if (!currentVideoId) return showToast('Save the video first', 'error');
+  const clean = stepData.map(s => {
+    const { _screenshot_base64, ...rest } = s;
+    return rest;
+  });
+  try {
+    const r = await fetch(`${API}/steps/bulk/${currentVideoId}`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ steps: clean })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    showToast(`✅ ${d.count} steps saved!`, 'success');
+  } catch(e) { showToast(e.message || 'Error saving steps', 'error'); }
+}
+
+// ======== TOAST ========
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.className = 'toast', 3500);
+}
+
+// ======== AI GENERATE MODAL ========
+let aiGeneratedSteps = [];
+
+function openAIGenerateModal() {
+  const title = document.getElementById('vTitle').value.trim();
+  if (!title) return showToast('Enter a video title first', 'error');
+  document.getElementById('aiDesc').value = title;
+  document.getElementById('aiPreview').style.display = 'none';
+  document.getElementById('aiUseBtn').style.display = 'none';
+  document.getElementById('aiGenerateBtn').style.display = 'inline-flex';
+  document.getElementById('genProgress').classList.remove('show');
+  document.getElementById('aiGenerateModal').classList.add('open');
+}
+
+function closeAIModal() {
+  document.getElementById('aiGenerateModal').classList.remove('open');
+}
+
+async function runAIGenerate() {
+  const desc = document.getElementById('aiDesc').value.trim();
+  const numSteps = document.getElementById('aiNumSteps').value;
+  const region = document.getElementById('aiRegion').value;
+  const title = document.getElementById('vTitle').value.trim();
+  const catSel = document.getElementById('vCategory');
+  const catName = catSel.options[catSel.selectedIndex]?.text || '';
+
+  if (!desc) return showToast('Please describe the training', 'error');
+
+  document.getElementById('aiGenerateBtn').style.display = 'none';
+  document.getElementById('aiPreview').style.display = 'none';
+  document.getElementById('genProgress').classList.add('show');
+  document.getElementById('genText').textContent = `AI is creating ${numSteps} training steps for ${region}...`;
+
+  try {
+    const r = await fetch(`${API}/ai/generate-video`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ title, description: desc + ` (Region: ${region})`, num_steps: numSteps, category_name: catName })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Generation failed');
+
+    aiGeneratedSteps = data.steps || [];
+    renderAIPreview(aiGeneratedSteps);
+    document.getElementById('genProgress').classList.remove('show');
+    document.getElementById('aiPreview').style.display = 'block';
+    document.getElementById('aiUseBtn').style.display = 'inline-flex';
+  } catch(e) {
+    document.getElementById('genProgress').classList.remove('show');
+    document.getElementById('aiGenerateBtn').style.display = 'inline-flex';
+    showToast(e.message || 'AI generation failed', 'error');
+  }
+}
+
+function renderAIPreview(steps) {
+  document.getElementById('aiPreviewSteps').innerHTML = steps.map((s, i) => `
+    <div class="preview-step">
+      <div class="preview-num">${i+1}</div>
+      <div>
+        <div class="preview-label">${s.label || 'Step ' + (i+1)}</div>
+        <div class="preview-audio">${s.audio_text || s.tooltip_body || ''}</div>
+      </div>
+    </div>`).join('');
+}
+
+async function useAISteps() {
+  if (!aiGeneratedSteps.length) return;
+
+  // First save the video if not saved
+  if (!currentVideoId) {
+    await saveVideo();
+    await new Promise(r => setTimeout(r, 500));
+  }
+
+  stepData = aiGeneratedSteps.map((s, i) => ({ ...s, _screenshot_base64: '', badge_text: s.badge_text || `Step ${i+1}` }));
+  renderStepsBuilder();
+  document.getElementById('stepsSection').style.display = 'block';
+  closeAIModal();
+  showToast(`✅ ${stepData.length} steps added! Add screenshots and save.`, 'success');
+  setTimeout(() => document.getElementById('stepsSection').scrollIntoView({behavior:'smooth'}), 200);
+}
+
+// ======== MP4 EXPORT ========
+async function exportMP4() {
+  if (!currentVideoId) return showToast('Save the video first', 'error');
+  const btn = document.getElementById('exportBtn');
+  btn.textContent = '⏳ Exporting...';
+  btn.disabled = true;
+  showToast('Generating MP4, please wait...', '');
+  try {
+    const r = await fetch(`${API}/export/video/${currentVideoId}`, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+    if (!r.ok) {
+      const d = await r.json();
+      throw new Error(d.error || 'Export failed');
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = document.getElementById('vTitle').value.replace(/[^a-z0-9]/gi,'_') + '.mp4';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ MP4 downloaded!', 'success');
+  } catch(e) {
+    showToast(e.message || 'Export failed', 'error');
+  } finally {
+    btn.textContent = '📹 Export MP4';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

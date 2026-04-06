@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Seoul Dak Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#c0392b;--red2:#e74c3c;--dark:#1a0a0a;--light:#fff5f5;--border:#e0e0e0;--text:#222;--muted:#777;--green:#16a34a}
+body{font-family:system-ui,sans-serif;background:#f4f4f4;color:var(--text)}
+input,select,textarea,button{font-family:inherit}
+
+/* LOGIN */
+#login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--dark),#3d0f0f)}
+.login-box{background:#fff;border-radius:16px;padding:36px 32px;width:360px;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:24px}
+.lc{width:56px;height:56px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;margin:0 auto 10px}
+.login-logo h2{font-size:18px;font-weight:700}
+.login-logo p{font-size:12px;color:var(--muted)}
+.fr{margin-bottom:14px}
+.fr label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--muted)}
+.fr input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-size:14px;outline:none;transition:border .15s}
+.fr input:focus{border-color:var(--red)}
+.btn-red{width:100%;background:var(--red);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+.btn-red:hover{background:var(--red2)}
+.l-err{color:var(--red);font-size:12px;text-align:center;margin-top:10px;display:none}
+
+/* ADMIN LAYOUT */
+#admin-app{display:none;min-height:100vh}
+.anav{background:var(--dark);height:56px;padding:0 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.anav .logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:15px}
+.anav .lcs{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff}
+.anl-wrap{display:flex;gap:4px;margin-left:16px}
+.anl{background:none;border:none;color:#aaa;font-size:13px;padding:6px 12px;border-radius:6px;cursor:pointer}
+.anl:hover,.anl.active{background:var(--red);color:#fff}
+.anav .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.auser{font-size:12px;color:#aaa}
+.lout{background:none;border:1px solid #333;color:#aaa;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+.lout:hover{border-color:var(--red);color:#fff}
+
+/* PAGES */
+.ap{display:none;padding:24px;max-width:1100px;margin:0 auto}
+.ap.active{display:block}
+.apt{font-size:20px;font-weight:700;margin-bottom:4px}
+.aps{font-size:13px;color:var(--muted);margin-bottom:20px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.sc{background:#fff;border-radius:10px;padding:16px;border:1px solid var(--border)}
+.sc .n{font-size:28px;font-weight:700;color:var(--red)}
+.sc .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* TABLE */
+.tw{background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden}
+.th2{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.th2 h3{font-size:15px;font-weight:700;flex:1}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 16px;font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);background:#fafafa}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.bg{background:#dcfce7;color:var(--green)}
+.br{background:#fee2e2;color:var(--red)}
+.bgy{background:#f3f4f6;color:#555}
+.tacts{display:flex;gap:6px}
+.tb{border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:500}
+.tb.edit{background:#eff6ff;color:#1d4ed8}.tb.edit:hover{background:#dbeafe}
+.tb.del{background:#fee2e2;color:var(--red)}.tb.del:hover{background:#fecaca}
+.tb.view{background:#f0fdf4;color:var(--green)}.tb.view:hover{background:#dcfce7}
+
+/* FORM */
+.fc{background:#fff;border-radius:12px;border:1px solid var(--border);padding:24px;margin-bottom:20px}
+.fc h3{font-size:15px;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--muted)}
+.fg input,.fg select,.fg textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;outline:none;transition:border .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red)}
+.fg textarea{min-height:70px;resize:vertical}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgr4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;align-items:end}
+.bp{background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer}
+.bp:hover{background:var(--red2)}
+.bs{background:#fff;color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.bs:hover{border-color:var(--red);color:var(--red)}
+.bai{background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.bai:hover{background:#6d28d9}
+.bai.loading{opacity:.7;cursor:not-allowed}
+.br2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+
+/* STEP */
+.step-card{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.step-head{background:var(--light);padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.snum{background:var(--red);color:#fff;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snum.warn{background:#ef4444}
+.sht{flex:1;font-size:13px;font-weight:600}
+.sdel{background:none;border:none;color:#aaa;cursor:pointer;font-size:18px;line-height:1}
+.sdel:hover{color:var(--red)}
+.step-body{padding:16px;display:none}
+.step-body.open{display:block}
+
+/* Highlight row with visual editor button */
+.hl-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.hl-row .fgr4{flex:1;min-width:0}
+.hl-edit-btn{background:#1a0a0a;color:#facc15;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;height:38px;flex-shrink:0}
+.hl-edit-btn:hover{background:var(--red);color:#fff}
+.hl-hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* Upload row */
+.urow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.umini{background:var(--dark);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer}
+.umini:hover{background:var(--red)}
+.iprev{width:80px;height:50px;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:none}
+.iurl{font-size:11px;color:var(--green);word-break:break-all;margin-top:4px}
+
+/* ═══════════════════════════════════════
+   HIGHLIGHT EDITOR MODAL
+═══════════════════════════════════════ */
+#hl-modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+#hl-modal.open{display:flex}
+#hl-modal-inner{background:#fff;border-radius:16px;width:100%;max-width:900px;max-height:95vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-header{background:#1a0a0a;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.modal-header h3{color:#fff;font-size:15px;font-weight:700;flex:1}
+.modal-close{background:none;border:1px solid #444;color:#aaa;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+.modal-close:hover{border-color:var(--red);color:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:0}
+
+/* Canvas */
+#hl-canvas-wrap{position:relative;background:#111;cursor:crosshair;user-select:none;flex-shrink:0}
+#hl-bg{display:block;width:100%;height:auto;pointer-events:none;max-height:55vh;object-fit:contain}
+#hl-overlay{position:absolute;inset:0}
+#hl-box{position:absolute;border:2.5px solid #facc15;border-radius:6px;cursor:move;box-shadow:0 0 0 9999px rgba(0,0,0,.48)}
+#hl-box::after{content:'';position:absolute;inset:-1px;border:1px dashed rgba(255,204,21,.4);border-radius:5px;pointer-events:none}
+.hh{position:absolute;width:12px;height:12px;background:#facc15;border-radius:2px;border:1.5px solid #000;z-index:2}
+#hh-tl{top:-6px;left:-6px;cursor:nw-resize}
+#hh-tr{top:-6px;right:-6px;cursor:ne-resize}
+#hh-bl{bottom:-6px;left:-6px;cursor:sw-resize}
+#hh-br{bottom:-6px;right:-6px;cursor:se-resize}
+#hh-tm{top:-6px;left:calc(50% - 6px);cursor:n-resize}
+#hh-bm{bottom:-6px;left:calc(50% - 6px);cursor:s-resize}
+#hh-ml{top:calc(50% - 6px);left:-6px;cursor:w-resize}
+#hh-mr{top:calc(50% - 6px);right:-6px;cursor:e-resize}
+#hl-cursor{position:absolute;width:22px;height:22px;pointer-events:none;z-index:10;transform:translate(-50%,-50%)}
+#hl-cursor svg{width:22px;height:22px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+
+/* Modal controls */
+.modal-controls{padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);flex-shrink:0}
+.mc-vals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc-val{background:#f9f9f9;border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center}
+.mc-val label{font-size:10px;color:var(--muted);font-weight:600;display:block;margin-bottom:2px}
+.mc-val input{width:100%;border:1.5px solid var(--border);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:700;text-align:center;outline:none;color:var(--red)}
+.mc-val input:focus{border-color:var(--red)}
+.mc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-row label{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.side-btn{border:1.5px solid var(--border);background:#fff;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;transition:all .15s}
+.side-btn:hover{border-color:var(--red)}
+.side-btn.active{background:var(--red);color:#fff;border-color:var(--red)}
+.cbtn{border:1.5px solid var(--border);background:#fff;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+.cbtn:hover{border-color:var(--red)}
+.cbtn.active{background:#1a0a0a;color:#fff;border-color:#1a0a0a}
+.mc-save{display:flex;gap:10px;justify-content:flex-end}
+.mc-tip{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;font-size:11px;color:#92400e}
+
+.bex{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.bex:hover{background:#15803d}
+.bsave-step{background:#f0fdf4;color:#16a34a;border:1.5px solid #86efac;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
+.bsave-step:hover{background:#16a34a;color:#fff;border-color:#16a34a}
+.bsave-step.saved{background:#16a34a;color:#fff;border-color:#16a34a}
+.bsave-step.saving{opacity:.6;cursor:not-allowed}
+.save-all-wrap{background:#f0fdf4;border:2px dashed #86efac;border-radius:12px;padding:20px;text-align:center;margin-top:16px}
+.save-all-wrap p{font-size:13px;color:#555;margin-bottom:12px}
+
+/* CONFIRM MODAL */
+#confirm-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9997;display:none;align-items:center;justify-content:center;padding:16px}
+#confirm-modal.open{display:flex}
+#confirm-inner{background:#fff;border-radius:16px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.ci-head{background:var(--dark);padding:18px 24px;display:flex;align-items:center;gap:10px}
+.ci-head h3{color:#fff;font-size:15px;font-weight:700;flex:1}
+.ci-body{padding:24px}
+.ci-list{max-height:280px;overflow-y:auto;margin:12px 0;border:1px solid var(--border);border-radius:8px}
+.ci-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f0f0f0;font-size:13px}
+.ci-row:last-child{border-bottom:none}
+.ci-num{width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.ci-lbl{flex:1}
+.ci-status{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.ci-new{background:#fef9c3;color:#854d0e}
+.ci-saved{background:#dcfce7;color:#16a34a}
+.ci-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+#ci-progress{margin-top:12px;display:none}
+.ci-prog-bar{height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.ci-prog-fill{height:100%;background:#16a34a;border-radius:4px;transition:width .3s;width:0%}
+.ci-prog-txt{font-size:12px;color:var(--muted);text-align:center}
+
+/* AI GENERATE MODAL */
+#ai-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}
+#ai-modal.open{display:flex}
+#ai-modal-inner{background:#fff;border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.aim-head{background:var(--dark);padding:20px 24px;border-radius:16px 16px 0 0}
+.aim-head h3{color:#fff;font-size:18px;font-weight:700;margin-bottom:4px}
+.aim-head p{color:#aaa;font-size:12px}
+.aim-body{padding:24px}
+.aim-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.gen-anim{text-align:center;padding:32px;display:none}
+.gen-anim.show{display:block}
+.gen-dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.gen-dot{width:10px;height:10px;background:var(--red);border-radius:50%;animation:gDot 1.2s infinite}
+.gen-dot:nth-child(2){animation-delay:.2s}
+.gen-dot:nth-child(3){animation-delay:.4s}
+@keyframes gDot{0%,80%,100%{transform:scale(.8);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+.preview-step{background:#f9f9f9;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;gap:10px;align-items:flex-start}
+.pnum{width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.plbl{font-size:12px;font-weight:600}
+.paud{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:99999;display:none;border-left:3px solid var(--green)}
+#toast.err{border-left-color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="lc">SD</div>
+      <h2>Admin Login</h2>
+      <p>Seoul Dak Training Portal</p>
+    </div>
+    <div class="fr"><label>Email</label><input type="email" id="le" placeholder="admin@seouldk.com"/></div>
+    <div class="fr"><label>Password</label><input type="password" id="lp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn-red" onclick="doLogin()">Login</button>
+    <div class="l-err" id="lerr">Invalid email or password</div>
+    <div style="margin-top:14px;text-align:center"><a href="index.html" style="font-size:12px;color:var(--muted)">← Back to Portal</a></div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <nav class="anav">
+    <div class="logo"><div class="lcs">SD</div>Admin Panel</div>
+    <div class="anl-wrap">
+      <button class="anl active" onclick="showAP('dashboard')">Dashboard</button>
+      <button class="anl" onclick="showAP('videos')">Videos</button>
+      <button class="anl" onclick="showAP('create')">+ Create</button>
+      <button class="anl" onclick="showAP('admins')">Admins</button>
+    </div>
+    <div class="right">
+      <span class="auser" id="aname"></span>
+      <button class="lout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div class="ap active" id="ap-dashboard">
+    <div class="apt">Dashboard</div>
+    <div class="aps">Overview of your training portal.</div>
+    <div class="stats">
+      <div class="sc"><div class="n" id="d-total">—</div><div class="l">Total Videos</div></div>
+      <div class="sc"><div class="n" id="d-pub">—</div><div class="l">Published</div></div>
+      <div class="sc"><div class="n">4</div><div class="l">Categories</div></div>
+      <div class="sc"><div class="n" id="d-steps">—</div><div class="l">Total Steps</div></div>
+    </div>
+    <div class="tw">
+      <div class="th2"><h3>Recent Videos</h3><button class="bp" onclick="showAP('create')" style="font-size:12px;padding:6px 14px">+ New Video</button></div>
+      <table><thead><tr><th>Title</th><th>Category</th><th>Steps</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody id="d-table"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VIDEOS -->
+  <div class="ap" id="ap-videos">
+    <div class="apt">All Videos</div>
+    <div class="aps">Manage all training videos.</div>
+    <div class="tw">
+      <div class="th2">
+        <h3>Videos</h3>
+        <select id="fcat" onchange="loadVids()" style="border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px">
+          <option value="">All Categories</option>
+        </select>
+        <button class="bp" onclick="showAP('create')" style="font-size:12px;padding:6px 14px">+ New</button>
+      </div>
+      <table><thead><tr><th>Title</th><th>Category</th><th>Steps</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="v-table"></tbody></table>
+    </div>
+  </div>
+
+  <!-- CREATE/EDIT -->
+  <div class="ap" id="ap-create">
+    <div class="apt" id="ct">Create Training Video</div>
+    <div class="aps">Fill in details, upload screenshots, use AI to generate step info.</div>
+    <div class="fc">
+      <h3>Video Details</h3>
+      <div class="fgr">
+        <div class="fg"><label>Video Title *</label><input type="text" id="vt" placeholder="e.g. Till Assignment & Zomato Setup"/></div>
+        <div class="fg"><label>Category *</label><select id="vc"><option value="">Select category...</option></select></div>
+      </div>
+      <div class="fg"><label>Description</label><textarea id="vd" placeholder="Brief description..."></textarea></div>
+    </div>
+    <div class="fc">
+      <h3>Steps</h3>
+      <div id="steps-list"></div>
+      <div class="br2"><button class="bs" onclick="addStep()">+ Add Step</button></div>
+    </div>
+
+    <!-- SAVE ALL SECTION -->
+    <div class="save-all-wrap" id="saveAllWrap">
+      <p>💾 When you're done adding/editing all steps, click below to <strong>save everything to the database</strong> and confirm each step.</p>
+      <button class="bp" style="font-size:14px;padding:12px 32px" onclick="openSaveAllConfirm()">💾 Save All Steps to DB</button>
+    </div>
+    <div class="br2">
+      <button class="bp" onclick="saveVideo()">💾 Save Video</button>
+      <button class="bai" onclick="openAIModal()">✨ AI Generate Full Video</button>
+      <button class="bs" onclick="showAP('videos')">Cancel</button>
+      <button class="bex" id="exportBtn" style="display:none" onclick="exportMP4()">📹 Export MP4</button>
+    </div>
+    <div id="save-msg" style="margin-top:10px;font-size:13px;color:var(--green);display:none"></div>
+  </div>
+
+  <!-- ADMINS -->
+  <div class="ap" id="ap-admins">
+    <div class="apt">Admin Users</div>
+    <div class="aps">Manage who can create and edit training videos.</div>
+    <div class="fc" style="max-width:460px">
+      <h3>Add New Admin</h3>
+      <div class="fg"><label>Name</label><input type="text" id="nn" placeholder="Full name"/></div>
+      <div class="fg"><label>Email</label><input type="email" id="ne" placeholder="email@seouldk.com"/></div>
+      <div class="fg"><label>Password</label><input type="password" id="np" placeholder="Min 8 characters"/></div>
+      <button class="bp" onclick="addAdmin()">Add Admin</button>
+    </div>
+    <div class="tw">
+      <div class="th2"><h3>Admin Accounts</h3></div>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Created</th></tr></thead>
+      <tbody id="a-table"><tr><td colspan="3" style="color:var(--muted);text-align:center;padding:20px">Loading...</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- AI GENERATE FULL VIDEO MODAL -->
+<div id="ai-modal">
+  <div id="ai-modal-inner">
+    <div class="aim-head">
+      <h3>✨ AI Video Generator</h3>
+      <p>Describe the training and AI will build all steps automatically</p>
+    </div>
+    <div class="aim-body" id="ai-modal-body">
+      <div class="fg"><label>What is this training about? *</label>
+        <textarea id="ai-desc" style="min-height:80px" placeholder="e.g. How to accept and process a Zomato delivery order from receiving the notification to handing to the rider"></textarea>
+      </div>
+      <div class="fgr">
+        <div class="fg"><label>Number of Steps</label>
+          <select id="ai-steps">
+            <option value="4">4 steps</option>
+            <option value="6" selected>6 steps</option>
+            <option value="8">8 steps</option>
+            <option value="10">10 steps</option>
+            <option value="12">12 steps</option>
+          </select>
+        </div>
+        <div class="fg"><label>Region</label>
+          <select id="ai-region">
+            <option value="UAE">🇦🇪 UAE</option>
+            <option value="KSA">🇸🇦 KSA</option>
+            <option value="India">🇮🇳 India</option>
+            <option value="Korea">🇰🇷 Korea</option>
+          </select>
+        </div>
+      </div>
+      <div id="ai-preview" style="display:none;margin-top:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Generated Steps Preview</div>
+        <div id="ai-preview-steps" style="max-height:260px;overflow-y:auto"></div>
+        <div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;color:var(--green)">✅ Steps generated! Click "Use These Steps" to apply them.</div>
+      </div>
+    </div>
+    <div class="gen-anim" id="gen-anim">
+      <div class="gen-dots"><div class="gen-dot"></div><div class="gen-dot"></div><div class="gen-dot"></div></div>
+      <div style="font-size:13px;color:var(--muted)" id="gen-txt">AI is creating your training steps...</div>
+    </div>
+    <div class="aim-foot">
+      <button class="bs" onclick="closeAIModal()">Cancel</button>
+      <button class="bai" id="ai-gen-btn" onclick="runAIGenerate()">✨ Generate Steps</button>
+      <button class="bp" id="ai-use-btn" style="display:none" onclick="useAISteps()">✅ Use These Steps</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIGHLIGHT EDITOR MODAL -->
+<div id="hl-modal">
+  <div id="hl-modal-inner">
+    <div class="modal-header">
+      <div>
+        <h3>🎯 Highlight Position Editor</h3>
+        <p style="color:#aaa;font-size:11px;margin-top:2px">Drag & resize the yellow box directly on your screenshot</p>
+      </div>
+      <button class="modal-close" onclick="closeHlModal()">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <!-- Canvas -->
+      <div id="hl-canvas-wrap">
+        <img id="hl-bg" src="" alt=""/>
+        <div id="hl-overlay">
+          <div id="hl-box">
+            <div class="hh" id="hh-tl" data-dir="tl"></div>
+            <div class="hh" id="hh-tm" data-dir="tm"></div>
+            <div class="hh" id="hh-tr" data-dir="tr"></div>
+            <div class="hh" id="hh-ml" data-dir="ml"></div>
+            <div class="hh" id="hh-mr" data-dir="mr"></div>
+            <div class="hh" id="hh-bl" data-dir="bl"></div>
+            <div class="hh" id="hh-bm" data-dir="bm"></div>
+            <div class="hh" id="hh-br" data-dir="br"></div>
+          </div>
+        </div>
+        <div id="hl-cursor">
+          <svg viewBox="0 0 22 22" fill="none">
+            <path d="M4 3L4 17L8 12.5L10.5 18.5L12.5 17.5L10 11.5L15.5 11.5Z" fill="white" stroke="#000" stroke-width="1" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="modal-controls">
+        <div class="mc-tip">💡 <strong>Drag</strong> the yellow box to move · <strong>Drag corners/edges</strong> to resize · <strong>Click & drag on empty area</strong> to draw a new box</div>
+
+        <!-- Values -->
+        <div class="mc-vals">
+          <div class="mc-val"><label>Left x%</label><input type="number" id="mx" min="0" max="99" oninput="applyModalInputs()"/></div>
+          <div class="mc-val"><label>Top y%</label><input type="number" id="my" min="0" max="99" oninput="applyModalInputs()"/></div>
+          <div class="mc-val"><label>Width w%</label><input type="number" id="mw" min="1" max="100" oninput="applyModalInputs()"/></div>
+          <div class="mc-val"><label>Height h%</label><input type="number" id="mh" min="1" max="100" oninput="applyModalInputs()"/></div>
+        </div>
+
+        <!-- Tooltip side -->
+        <div class="mc-row">
+          <label>Tooltip side:</label>
+          <button class="side-btn active" data-side="bottom" onclick="setMSide('bottom')">Bottom</button>
+          <button class="side-btn" data-side="top" onclick="setMSide('top')">Top</button>
+          <button class="side-btn" data-side="left" onclick="setMSide('left')">Left</button>
+          <button class="side-btn" data-side="right" onclick="setMSide('right')">Right</button>
+        </div>
+
+        <!-- Cursor mode -->
+        <div class="mc-row">
+          <label>Cursor:</label>
+          <button class="cbtn active" id="mc-auto" onclick="setMCursor('auto')">Auto (centre of box)</button>
+          <button class="cbtn" id="mc-manual" onclick="setMCursor('manual')">Click to set manually</button>
+          <span style="font-size:11px;color:#555;background:#f0f0f0;padding:3px 8px;border-radius:6px" id="mc-cpos">—</span>
+        </div>
+
+        <!-- Save / Cancel -->
+        <div class="mc-save">
+          <button class="bs" onclick="closeHlModal()">Cancel</button>
+          <button class="bp" onclick="saveHlModal()">✅ Save Position</button>
+          <button class="bp" id="hl-hard-save-btn" onclick="hardSaveHL()" style="background:#16a34a;display:none">💾 Save to DB</button>
+        </div>
+        <div id="hl-save-status" style="font-size:11px;color:var(--green);text-align:right;margin-top:6px;display:none">✅ Saved to database — position is locked</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE ALL CONFIRMATION MODAL -->
+<div id="confirm-modal">
+  <div id="confirm-inner">
+    <div class="ci-head">
+      <span style="font-size:20px">💾</span>
+      <h3>Confirm Save All Steps to Database</h3>
+    </div>
+    <div class="ci-body">
+      <p style="font-size:13px;color:#555">Review all steps below before saving. Each step will be saved permanently to the database.</p>
+      <div class="ci-list" id="ci-step-list"></div>
+      <div id="ci-progress">
+        <div class="ci-prog-bar"><div class="ci-prog-fill" id="ci-fill"></div></div>
+        <div class="ci-prog-txt" id="ci-prog-txt">Saving...</div>
+      </div>
+    </div>
+    <div class="ci-foot">
+      <button class="bs" id="ci-cancel-btn" onclick="closeConfirmModal()">Cancel</button>
+      <button class="bp" id="ci-confirm-btn" onclick="confirmSaveAll()">✅ Yes, Save All to DB</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API='';
+let token=localStorage.getItem('sd_token')||'';
+let adminInfo=JSON.parse(localStorage.getItem('sd_admin')||'null');
+let editId=null,stepCount=0,cats=[];
+
+// ── Highlight editor modal state ──────────────────
+let hlState={x:20,y:20,w:40,h:30};
+let hlCursorMode='auto';
+let hlCursorPct={x:40,y:35};
+let hlTooltipSide='bottom';
+let hlDragging=null;
+let hlDrawing=false;
+let hlDrawStart=null;
+let hlTargetStepId=null; // which step's fields to update
+
+// ── AUTH ──────────────────────────────────────────
+async function doLogin(){
+  const email=document.getElementById('le').value,pass=document.getElementById('lp').value;
+  try{
+    const r=await fetch(API+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    token=d.token;adminInfo=d.admin;
+    localStorage.setItem('sd_token',token);localStorage.setItem('sd_admin',JSON.stringify(adminInfo));
+    initAdmin();
+  }catch(e){document.getElementById('lerr').style.display='block';document.getElementById('lerr').textContent=e.message;}
+}
+function logout(){token='';adminInfo=null;localStorage.removeItem('sd_token');localStorage.removeItem('sd_admin');document.getElementById('admin-app').style.display='none';document.getElementById('login-page').style.display='flex';}
+async function af(url,opts={}){
+  const r=await fetch(API+url,{...opts,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});
+  if(r.status===401){logout();return null;}
+  return r.json();
+}
+
+async function initAdmin(){
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('admin-app').style.display='block';
+  document.getElementById('aname').textContent=adminInfo?.name||'';
+  const r=await fetch(API+'/api/categories');
+  cats=await r.json();
+  const cs=document.getElementById('vc'),fs=document.getElementById('fcat');
+  cs.innerHTML='<option value="">Select category...</option>'+cats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  fs.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  loadDash();
+}
+
+function showAP(p){
+  document.querySelectorAll('.ap').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.anl').forEach(e=>e.classList.remove('active'));
+  document.getElementById('ap-'+p).classList.add('active');
+  const m={dashboard:0,videos:1,create:2,admins:3};
+  document.querySelectorAll('.anl')[m[p]]?.classList.add('active');
+  if(p==='dashboard')loadDash();
+  if(p==='videos')loadVids();
+  if(p==='admins')loadAdmins();
+  if(p==='create'&&!editId){stepCount=0;document.getElementById('steps-list').innerHTML='';document.getElementById('ct').textContent='Create Training Video';document.getElementById('vt').value='';document.getElementById('vd').value='';document.getElementById('vc').value='';}
+  window.scrollTo(0,0);
+}
+
+async function loadDash(){
+  const vids=await af('/api/videos')||[];
+  document.getElementById('d-total').textContent=vids.length;
+  document.getElementById('d-pub').textContent=vids.filter(v=>v.published).length;
+  document.getElementById('d-steps').textContent=vids.reduce((a,v)=>a+(v.step_count||0),0);
+  document.getElementById('d-table').innerHTML=vids.slice(0,8).map(v=>vRow(v)).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No videos yet.</td></tr>';
+}
+
+async function loadVids(){
+  const cat=document.getElementById('fcat').value;
+  const vids=await af('/api/videos'+(cat?'?category='+encodeURIComponent(cat):''))||[];
+  document.getElementById('v-table').innerHTML=vids.map(v=>vRow(v)).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No videos.</td></tr>';
+}
+
+function vRow(v){return`<tr><td style="font-weight:600">${v.title}</td><td>${v.category_icon||''} ${v.category_name||'—'}</td><td><span class="badge bgy">${v.step_count} steps</span></td><td><span class="badge ${v.published?'bg':'br'}">${v.published?'Published':'Draft'}</span></td><td>${new Date(v.created_at).toLocaleDateString()}</td><td><div class="tacts"><button class="tb edit" onclick="editVideo('${v.id}')">Edit</button><button class="tb view" onclick="window.open('index.html','_blank')">View</button><button class="tb" style="background:#dcfce7;color:#16a34a" onclick="doExportMP4('${v.id}','${v.title.replace(/'/g,'')}')">📹 MP4</button><button class="tb del" onclick="delVideo('${v.id}','${v.title.replace(/'/g,'')}')">Delete</button></div></td></tr>`;}
+
+async function delVideo(id,title){
+  if(!confirm('Delete "'+title+'"? This cannot be undone.'))return;
+  await af('/api/videos/'+id,{method:'DELETE'});
+  toast('Video deleted');loadVids();loadDash();
+}
+
+async function editVideo(id){
+  const v=await af('/api/videos/'+id);if(!v)return;
+  editId=id; currentVideoId=id; stepDbIds={};
+  document.getElementById('ct').textContent='Edit Video';
+  document.getElementById('vt').value=v.title;
+  document.getElementById('vd').value=v.description||'';
+  document.getElementById('vc').value=v.category_id||'';
+  stepCount=0;document.getElementById('steps-list').innerHTML='';
+  v.steps.forEach(s=>{
+    addStep(s);
+    stepDbIds[stepCount]=s.id; // store DB id for this local step
+  });
+  showAP('create');
+}
+
+// ── STEP BUILDER ─────────────────────────────────
+function addStep(data=null){
+  stepCount++;const id=stepCount;const s=data||{};
+  const div=document.createElement('div');
+  div.className='step-card';div.id='sc-'+id;
+  div.innerHTML=`
+  <div class="step-head" onclick="toggleStep(${id})">
+    <div class="snum ${s.is_warning?'warn':''}" id="sn-${id}">${id}</div>
+    <div class="sht" id="sh-${id}">${s.label||'Step '+id}</div>
+    <button class="bsave-step" id="ssave-${id}" onclick="event.stopPropagation();saveStepToDB(${id})" title="Save this step directly to database">💾 Save Step</button>
+    <button class="sdel" onclick="event.stopPropagation();document.getElementById('sc-${id}').remove()">✕</button>
+  </div>
+  <div class="step-body open" id="sb-${id}">
+    <div class="fg"><label>Step Label</label>
+      <input type="text" id="sl-${id}" value="${s.label||''}" placeholder="e.g. Step ${id} — Click the button"
+        oninput="document.getElementById('sh-${id}').textContent=this.value||'Step ${id}'"/>
+    </div>
+
+    <div class="fg"><label>Screenshot</label>
+      <div class="urow">
+        <label class="umini" for="sf-${id}">📷 Upload Screenshot</label>
+        <input type="file" id="sf-${id}" accept="image/*" style="display:none" onchange="uploadImg(${id},this)"/>
+        <img id="sp-${id}" class="iprev" src="${s.img_url||''}" style="${s.img_url?'display:block':''}"/>
+        <input type="hidden" id="su-${id}" value="${s.img_url||''}"/>
+      </div>
+      <div class="iurl" id="sd-${id}">${s.img_url?'✅ '+s.img_url:''}</div>
+    </div>
+
+    <div class="fgr">
+      <div class="fg"><label>Tooltip Title</label><input type="text" id="stt-${id}" value="${s.tooltip_title||''}" placeholder="Short heading"/></div>
+      <div class="fg"><label>Tooltip Side</label>
+        <select id="sts-${id}">${['bottom','top','left','right'].map(x=>`<option value="${x}" ${(s.tooltip_side||'bottom')===x?'selected':''}>${x}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="fg"><label>Tooltip Description</label><textarea id="std-${id}" placeholder="1-2 sentences for staff">${s.tooltip_body||''}</textarea></div>
+    <div class="fg"><label>Audio Narration Text</label><textarea id="sau-${id}" placeholder="Full sentence for text-to-speech">${s.audio_text||''}</textarea></div>
+    <div class="fgr">
+      <div class="fg"><label>Action Type</label>
+        <select id="sc2-${id}"><option value="0" ${!s.is_click?'selected':''}>No click</option><option value="1" ${s.is_click?'selected':''}>Click</option></select>
+      </div>
+      <div class="fg"><label>Warning Step?</label>
+        <select id="sw-${id}" onchange="updateW(${id},this.value)">
+          <option value="0" ${!s.is_warning?'selected':''}>No</option>
+          <option value="1" ${s.is_warning?'selected':''}>Yes — Red warning</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- HIGHLIGHT ROW with visual editor button -->
+    <div class="fg">
+      <label>Highlight Box Position</label>
+      <div class="hl-row">
+        <div class="fgr4">
+          <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Left x%</label><input type="number" id="shx-${id}" value="${s.hl_x??30}" min="0" max="100" style="border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;width:100%;outline:none"/></div>
+          <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Top y%</label><input type="number" id="shy-${id}" value="${s.hl_y??30}" min="0" max="100" style="border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;width:100%;outline:none"/></div>
+          <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Width w%</label><input type="number" id="shw-${id}" value="${s.hl_w??30}" min="1" max="100" style="border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;width:100%;outline:none"/></div>
+          <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Height h%</label><input type="number" id="shh-${id}" value="${s.hl_h??20}" min="1" max="100" style="border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;width:100%;outline:none"/></div>
+        </div>
+        <button class="hl-edit-btn" onclick="openHlModal(${id})" title="Open visual editor">
+          🎯 Visual Editor
+        </button>
+      </div>
+      <div class="hl-hint">Or use the Visual Editor button to drag &amp; resize directly on the screenshot.</div>
+    </div>
+
+    <div class="fg"><label>Duration (ms)</label><input type="number" id="sdu-${id}" value="${s.duration||10000}" min="3000" step="1000"/></div>
+    <div class="br2">
+      <button class="bai" onclick="aiGen(${id})" id="ab-${id}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2L9 9H2l5.5 4-2 7L12 16l6.5 4-2-7L22 9h-7z"/></svg>
+        AI Generate from Screenshot
+      </button>
+    </div>
+  </div>`;
+  document.getElementById('steps-list').appendChild(div);
+}
+
+function toggleStep(id){document.getElementById('sb-'+id).classList.toggle('open');}
+function updateW(id,v){const n=document.getElementById('sn-'+id);if(v==='1')n.classList.add('warn');else n.classList.remove('warn');}
+
+async function uploadImg(id,input){
+  const file=input.files[0];if(!file)return;
+  const fd=new FormData();fd.append('screenshot',file);
+  const r=await fetch(API+'/api/videos/upload/screenshot',{method:'POST',headers:{'Authorization':'Bearer '+token},body:fd});
+  const d=await r.json();
+  if(d.url){
+    document.getElementById('su-'+id).value=d.url;
+    document.getElementById('sp-'+id).src=d.url;
+    document.getElementById('sp-'+id).style.display='block';
+    document.getElementById('sd-'+id).textContent='✅ '+d.url;
+    toast('Screenshot uploaded!');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// HIGHLIGHT EDITOR MODAL
+// ═══════════════════════════════════════════════
+async function openHlModal(stepId){
+  hlTargetStepId=stepId;
+  const imgUrl=document.getElementById('su-'+stepId).value;
+  if(!imgUrl){toast('Please upload a screenshot for this step first.',true);return;}
+
+  // If step has DB ID, fetch fresh values from DB
+  const dbId=stepDbIds[stepId];
+  if(dbId){
+    try{
+      const r=await af('/api/steps/'+dbId);
+      if(r&&r.hl_x!=null){
+        hlState={x:parseFloat(r.hl_x),y:parseFloat(r.hl_y),w:parseFloat(r.hl_w),h:parseFloat(r.hl_h)};
+        // Also update the input fields with fresh DB values
+        document.getElementById('shx-'+stepId).value=Math.round(r.hl_x);
+        document.getElementById('shy-'+stepId).value=Math.round(r.hl_y);
+        document.getElementById('shw-'+stepId).value=Math.round(r.hl_w);
+        document.getElementById('shh-'+stepId).value=Math.round(r.hl_h);
+        hlTooltipSide=r.tooltip_side||'bottom';
+      }
+    }catch(e){
+      // fallback to input fields
+      hlState={
+        x:parseFloat(document.getElementById('shx-'+stepId).value)||20,
+        y:parseFloat(document.getElementById('shy-'+stepId).value)||20,
+        w:parseFloat(document.getElementById('shw-'+stepId).value)||40,
+        h:parseFloat(document.getElementById('shh-'+stepId).value)||30,
+      };
+      hlTooltipSide=document.getElementById('sts-'+stepId).value||'bottom';
+    }
+  } else {
+    hlState={
+      x:parseFloat(document.getElementById('shx-'+stepId).value)||20,
+      y:parseFloat(document.getElementById('shy-'+stepId).value)||20,
+      w:parseFloat(document.getElementById('shw-'+stepId).value)||40,
+      h:parseFloat(document.getElementById('shh-'+stepId).value)||30,
+    };
+    hlTooltipSide=document.getElementById('sts-'+stepId).value||'bottom';
+  }
+
+  hlCursorMode='auto';
+  updateHlCursorAuto();
+  document.querySelectorAll('.side-btn').forEach(b=>b.classList.toggle('active',b.dataset.side===hlTooltipSide));
+  document.getElementById('mc-auto').classList.add('active');
+  document.getElementById('mc-manual').classList.remove('active');
+  document.getElementById('hl-hard-save-btn').style.display=dbId?'inline-block':'none';
+  document.getElementById('hl-save-status').style.display='none';
+
+  const bg=document.getElementById('hl-bg');
+  bg.onload=()=>{document.getElementById('hl-modal').classList.add('open');setTimeout(()=>renderHl(),50);};
+  bg.src=imgUrl;
+  if(bg.complete&&bg.naturalWidth)bg.onload();
+}
+
+async function hardSaveHL(){
+  const id=hlTargetStepId;
+  if(!id)return;
+  const dbId=stepDbIds[id];
+  if(!dbId){toast('Save the video first before using Hard Save',true);return;}
+
+  // First update the input fields
+  document.getElementById('shx-'+id).value=Math.round(hlState.x);
+  document.getElementById('shy-'+id).value=Math.round(hlState.y);
+  document.getElementById('shw-'+id).value=Math.round(hlState.w);
+  document.getElementById('shh-'+id).value=Math.round(hlState.h);
+  document.getElementById('sts-'+id).value=hlTooltipSide;
+
+  // Then save directly to DB
+  const btn=document.getElementById('hl-hard-save-btn');
+  btn.textContent='⏳ Saving...'; btn.disabled=true;
+  try{
+    const r=await af('/api/steps/'+dbId+'/highlight',{
+      method:'PATCH',
+      body:JSON.stringify({
+        hl_x:Math.round(hlState.x), hl_y:Math.round(hlState.y),
+        hl_w:Math.round(hlState.w), hl_h:Math.round(hlState.h),
+        tooltip_side:hlTooltipSide,
+        cursor_x:Math.round(hlCursorPct.x), cursor_y:Math.round(hlCursorPct.y)
+      })
+    });
+    if(r){
+      document.getElementById('hl-save-status').style.display='block';
+      toast('✅ Highlight position saved to database!');
+    }
+  }catch(e){toast('Save failed: '+e.message,true);}
+  finally{btn.textContent='💾 Save to DB';btn.disabled=false;}
+}
+
+function closeHlModal(){
+  document.getElementById('hl-modal').classList.remove('open');
+  hlTargetStepId=null;
+}
+
+function saveHlModal(){
+  if(!hlTargetStepId)return;
+  const id=hlTargetStepId;
+  document.getElementById('shx-'+id).value=Math.round(hlState.x);
+  document.getElementById('shy-'+id).value=Math.round(hlState.y);
+  document.getElementById('shw-'+id).value=Math.round(hlState.w);
+  document.getElementById('shh-'+id).value=Math.round(hlState.h);
+  document.getElementById('sts-'+id).value=hlTooltipSide;
+  closeHlModal();
+  toast('✅ Highlight position saved!');
+}
+
+function renderHl(){
+  const wrap=document.getElementById('hl-canvas-wrap');
+  const box=document.getElementById('hl-box');
+  const cur=document.getElementById('hl-cursor');
+  const W=wrap.offsetWidth,H=wrap.offsetHeight;
+  if(!W||!H)return;
+
+  const px=hlState.x/100*W, py=hlState.y/100*H;
+  const pw=hlState.w/100*W, ph=hlState.h/100*H;
+  box.style.left=px+'px';box.style.top=py+'px';
+  box.style.width=pw+'px';box.style.height=ph+'px';
+
+  cur.style.left=(hlCursorPct.x/100*W)+'px';
+  cur.style.top=(hlCursorPct.y/100*H)+'px';
+
+  document.getElementById('mx').value=Math.round(hlState.x);
+  document.getElementById('my').value=Math.round(hlState.y);
+  document.getElementById('mw').value=Math.round(hlState.w);
+  document.getElementById('mh').value=Math.round(hlState.h);
+  document.getElementById('mc-cpos').textContent=`cursor x:${Math.round(hlCursorPct.x)}% y:${Math.round(hlCursorPct.y)}%`;
+}
+
+function updateHlCursorAuto(){
+  if(hlCursorMode==='auto'){
+    hlCursorPct={x:hlState.x+hlState.w/2,y:hlState.y+hlState.h/2};
+  }
+}
+
+function applyModalInputs(){
+  hlState.x=parseFloat(document.getElementById('mx').value)||0;
+  hlState.y=parseFloat(document.getElementById('my').value)||0;
+  hlState.w=parseFloat(document.getElementById('mw').value)||10;
+  hlState.h=parseFloat(document.getElementById('mh').value)||10;
+  updateHlCursorAuto();renderHl();
+}
+
+function setMSide(side){
+  hlTooltipSide=side;
+  document.querySelectorAll('.side-btn').forEach(b=>b.classList.toggle('active',b.dataset.side===side));
+}
+
+function setMCursor(mode){
+  hlCursorMode=mode;
+  document.getElementById('mc-auto').classList.toggle('active',mode==='auto');
+  document.getElementById('mc-manual').classList.toggle('active',mode==='manual');
+  if(mode==='auto'){updateHlCursorAuto();renderHl();}
+}
+
+// ── Mouse: draw new box ──────────────────────────
+const hlWrap=document.getElementById('hl-canvas-wrap');
+hlWrap.addEventListener('mousedown',e=>{
+  if(e.target===document.getElementById('hl-box')||document.getElementById('hl-box').contains(e.target))return;
+  hlDrawing=true;
+  const r=hlWrap.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100;
+  const y=(e.clientY-r.top)/r.height*100;
+  hlDrawStart={x,y};
+  hlState={x,y,w:0.1,h:0.1};
+  renderHl();e.preventDefault();
+});
+
+// ── Mouse: move box ──────────────────────────────
+document.getElementById('hl-box').addEventListener('mousedown',e=>{
+  if(e.target.classList.contains('hh'))return;
+  hlDragging={type:'move',startMx:e.clientX,startMy:e.clientY,startHl:{...hlState}};
+  e.preventDefault();e.stopPropagation();
+});
+
+// ── Mouse: resize handles ────────────────────────
+document.querySelectorAll('.hh').forEach(h=>{
+  h.addEventListener('mousedown',e=>{
+    hlDragging={type:'resize',dir:e.target.dataset.dir,startMx:e.clientX,startMy:e.clientY,startHl:{...hlState}};
+    e.preventDefault();e.stopPropagation();
+  });
+});
+
+// ── Mouse: set cursor manually ───────────────────
+hlWrap.addEventListener('click',e=>{
+  if(hlCursorMode!=='manual')return;
+  if(e.target.classList.contains('hh'))return;
+  const r=hlWrap.getBoundingClientRect();
+  hlCursorPct={x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100};
+  renderHl();
+});
+
+// ── Global mousemove ─────────────────────────────
+document.addEventListener('mousemove',e=>{
+  const wrap=document.getElementById('hl-canvas-wrap');
+  const W=wrap.offsetWidth,H=wrap.offsetHeight;
+  const r=wrap.getBoundingClientRect();
+
+  if(hlDrawing&&hlDrawStart){
+    const cx=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));
+    const cy=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));
+    hlState.x=Math.min(hlDrawStart.x,cx);
+    hlState.y=Math.min(hlDrawStart.y,cy);
+    hlState.w=Math.abs(cx-hlDrawStart.x);
+    hlState.h=Math.abs(cy-hlDrawStart.y);
+    updateHlCursorAuto();renderHl();return;
+  }
+
+  if(!hlDragging)return;
+  const dx=(e.clientX-hlDragging.startMx)/W*100;
+  const dy=(e.clientY-hlDragging.startMy)/H*100;
+  const s=hlDragging.startHl;
+
+  if(hlDragging.type==='move'){
+    hlState.x=Math.max(0,Math.min(100-s.w,s.x+dx));
+    hlState.y=Math.max(0,Math.min(100-s.h,s.y+dy));
+  }else{
+    let{x,y,w,h}={...s};const dir=hlDragging.dir;
+    if(dir.includes('r'))w=Math.max(2,s.w+dx);
+    if(dir.includes('l')){const nw=Math.max(2,s.w-dx);x=s.x+(s.w-nw);w=nw;}
+    if(dir.includes('b'))h=Math.max(2,s.h+dy);
+    if(dir.includes('t')){const nh=Math.max(2,s.h-dy);y=s.y+(s.h-nh);h=nh;}
+    if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}
+    if(x+w>100)w=100-x;if(y+h>100)h=100-y;
+    hlState={x,y,w,h};
+  }
+  updateHlCursorAuto();renderHl();
+});
+
+document.addEventListener('mouseup',()=>{
+  if(hlDrawing&&hlDrawStart){
+    hlDrawing=false;hlDrawStart=null;
+    if(hlState.w<2)hlState.w=20;
+    if(hlState.h<2)hlState.h=10;
+    updateHlCursorAuto();renderHl();
+  }
+  hlDragging=null;
+});
+
+window.addEventListener('resize',()=>{if(document.getElementById('hl-modal').classList.contains('open'))renderHl();});
+
+// ── AI Generate ───────────────────────────────────
+async function aiGen(id){
+  const imgUrl=document.getElementById('su-'+id).value;
+  const desc=document.getElementById('sl-'+id).value||document.getElementById('sau-'+id).value;
+  if(!imgUrl){toast('Upload a screenshot first',true);return;}
+  if(!desc){toast('Enter a step label first',true);return;}
+  const btn=document.getElementById('ab-'+id);
+  btn.classList.add('loading');btn.textContent='⏳ Generating...';
+  try{
+    const ir=await fetch(imgUrl);const blob=await ir.blob();
+    const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
+    const total=document.querySelectorAll('.step-card').length;
+    const result=await af('/api/ai/generate-step',{method:'POST',body:JSON.stringify({screenshot_base64:b64,step_description:desc,step_number:id,total_steps:total})});
+    if(!result)return;
+    if(result.label){document.getElementById('sl-'+id).value=result.label;document.getElementById('sh-'+id).textContent=result.label;}
+    if(result.tooltip_title)document.getElementById('stt-'+id).value=result.tooltip_title;
+    if(result.tooltip_body)document.getElementById('std-'+id).value=result.tooltip_body;
+    if(result.audio_text)document.getElementById('sau-'+id).value=result.audio_text;
+    if(result.tooltip_side)document.getElementById('sts-'+id).value=result.tooltip_side;
+    if(result.hl_x!=null)document.getElementById('shx-'+id).value=result.hl_x;
+    if(result.hl_y!=null)document.getElementById('shy-'+id).value=result.hl_y;
+    if(result.hl_w!=null)document.getElementById('shw-'+id).value=result.hl_w;
+    if(result.hl_h!=null)document.getElementById('shh-'+id).value=result.hl_h;
+    if(result.is_warning){document.getElementById('sw-'+id).value='1';updateW(id,'1');}
+    if(result.is_click!=null)document.getElementById('sc2-'+id).value=result.is_click?'1':'0';
+    toast('✅ AI generated step details!');
+  }catch(e){toast('AI failed: '+e.message,true);}
+  finally{btn.classList.remove('loading');btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2L9 9H2l5.5 4-2 7L12 16l6.5 4-2-7L22 9h-7z"/></svg> AI Generate from Screenshot';}
+}
+
+// ── Save video ────────────────────────────────────
+let currentVideoId=null;
+let stepDbIds={}; // maps local stepCount id → DB step UUID
+
+async function saveVideo(){
+  const title=document.getElementById('vt').value.trim();
+  const catId=document.getElementById('vc').value;
+  const desc=document.getElementById('vd').value.trim();
+  if(!title){toast('Enter a video title',true);return;}
+  if(!catId){toast('Select a category',true);return;}
+  const cards=document.querySelectorAll('.step-card');
+  if(!cards.length){toast('Add at least one step',true);return;}
+  const steps=[];
+  cards.forEach((card,i)=>{
+    const id=card.id.replace('sc-','');
+    const hx=parseFloat(document.getElementById('shx-'+id).value)||30;
+    const hy=parseFloat(document.getElementById('shy-'+id).value)||30;
+    const hw=parseFloat(document.getElementById('shw-'+id).value)||30;
+    const hh=parseFloat(document.getElementById('shh-'+id).value)||20;
+    const warn=document.getElementById('sw-'+id).value==='1';
+    steps.push({
+      label:document.getElementById('sl-'+id).value,
+      img_url:document.getElementById('su-'+id).value,
+      tooltip_title:document.getElementById('stt-'+id).value,
+      tooltip_body:document.getElementById('std-'+id).value,
+      tooltip_side:document.getElementById('sts-'+id).value,
+      audio_text:document.getElementById('sau-'+id).value,
+      is_click:document.getElementById('sc2-'+id).value==='1',
+      is_warning:warn,
+      hl_x:hx,hl_y:hy,hl_w:hw,hl_h:hh,
+      cursor_x:hx+hw/2,cursor_y:hy+hh/2,
+      duration:parseInt(document.getElementById('sdu-'+id).value)||10000,
+      badge_text:'Step '+(i+1)+(warn?' ⚠️':''),
+      banner_type:warn?'warning':null,
+      banner_text:warn?document.getElementById('std-'+id).value:null
+    });
+  });
+  try{
+    let video;
+    if(editId){video=await af('/api/videos/'+editId,{method:'PUT',body:JSON.stringify({title,description:desc,category_id:catId,published:true})});}
+    else{video=await af('/api/videos',{method:'POST',body:JSON.stringify({title,description:desc,category_id:catId})});}
+    if(!video)return;
+    await af('/api/steps/bulk/'+video.id,{method:'POST',body:JSON.stringify({steps})});
+    currentVideoId=video.id;
+    editId=video.id;
+    const exportBtn=document.getElementById('exportBtn');
+    if(exportBtn)exportBtn.style.display='inline-flex';
+    toast('✅ Video saved!');
+    const msg=document.getElementById('save-msg');
+    msg.style.display='block';
+    msg.textContent='✅ Saved successfully! You can export as MP4 or continue editing.';
+  }catch(e){toast('Save failed: '+e.message,true);}
+}
+
+async function loadAdmins(){
+  const me=await af('/api/auth/me');
+  if(me)document.getElementById('a-table').innerHTML=`<tr><td style="font-weight:600">${me.name}</td><td>${me.email}</td><td>${new Date(me.created_at).toLocaleDateString()}</td></tr>`;
+}
+
+async function addAdmin(){
+  const name=document.getElementById('nn').value.trim();
+  const email=document.getElementById('ne').value.trim();
+  const pass=document.getElementById('np').value;
+  if(!name||!email||!pass){toast('All fields required',true);return;}
+  const r=await af('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password:pass})});
+  if(r?.admin){toast('Admin added: '+r.admin.name);document.getElementById('nn').value='';document.getElementById('ne').value='';document.getElementById('np').value='';}
+}
+
+function toast(msg,isErr=false){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=isErr?'err':'';
+  t.style.display='block';setTimeout(()=>t.style.display='none',3000);
+}
+
+// ── AI GENERATE FULL VIDEO ──────────────────────
+let aiGeneratedSteps=[];
+
+function openAIModal(){
+  const title=document.getElementById('vt').value.trim();
+  if(!title){toast('Enter a video title first',true);return;}
+  document.getElementById('ai-desc').value=title;
+  document.getElementById('ai-preview').style.display='none';
+  document.getElementById('ai-use-btn').style.display='none';
+  document.getElementById('ai-gen-btn').style.display='inline-flex';
+  document.getElementById('gen-anim').classList.remove('show');
+  document.getElementById('ai-modal').classList.add('open');
+}
+
+function closeAIModal(){document.getElementById('ai-modal').classList.remove('open');}
+
+async function runAIGenerate(){
+  const desc=document.getElementById('ai-desc').value.trim();
+  const numSteps=document.getElementById('ai-steps').value;
+  const region=document.getElementById('ai-region').value;
+  const title=document.getElementById('vt').value.trim();
+  const catSel=document.getElementById('vc');
+  const catName=catSel.options[catSel.selectedIndex]?.text||'';
+  if(!desc){toast('Please describe the training',true);return;}
+  document.getElementById('ai-gen-btn').style.display='none';
+  document.getElementById('ai-preview').style.display='none';
+  document.getElementById('gen-anim').classList.add('show');
+  document.getElementById('gen-txt').textContent=`AI is creating ${numSteps} steps for ${region}...`;
+  try{
+    const r=await af('/api/ai/generate-video',{method:'POST',body:JSON.stringify({title,description:desc+' (Region: '+region+')',num_steps:numSteps,category_name:catName})});
+    if(!r)return;
+    aiGeneratedSteps=r.steps||[];
+    document.getElementById('ai-preview-steps').innerHTML=aiGeneratedSteps.map((s,i)=>`
+      <div class="preview-step">
+        <div class="pnum">${i+1}</div>
+        <div><div class="plbl">${s.label||'Step '+(i+1)}</div><div class="paud">${s.audio_text||s.tooltip_body||''}</div></div>
+      </div>`).join('');
+    document.getElementById('gen-anim').classList.remove('show');
+    document.getElementById('ai-preview').style.display='block';
+    document.getElementById('ai-use-btn').style.display='inline-block';
+  }catch(e){
+    document.getElementById('gen-anim').classList.remove('show');
+    document.getElementById('ai-gen-btn').style.display='inline-flex';
+    toast('AI generation failed: '+e.message,true);
+  }
+}
+
+function useAISteps(){
+  if(!aiGeneratedSteps.length)return;
+  stepCount=0;document.getElementById('steps-list').innerHTML='';
+  aiGeneratedSteps.forEach(s=>addStep(s));
+  closeAIModal();
+  toast('✅ '+aiGeneratedSteps.length+' steps added! Add screenshots and save.');
+}
+
+// ── MP4 EXPORT ───────────────────────────────────
+async function exportMP4(){
+  if(!currentVideoId){toast('Save the video first',true);return;}
+  doExportMP4(currentVideoId,document.getElementById('vt').value);
+}
+
+async function doExportMP4(id,title){
+  toast('⏳ Generating MP4, please wait...');
+  try{
+    const r=await fetch(API+'/api/export/video/'+id,{headers:{'Authorization':'Bearer '+token}});
+    if(!r.ok){const d=await r.json();throw new Error(d.error||'Export failed');}
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;
+    a.download=(title||'video').replace(/[^a-z0-9]/gi,'_')+'.mp4';
+    a.click();URL.revokeObjectURL(url);
+    toast('✅ MP4 downloaded!');
+  }catch(e){toast('Export failed: '+e.message,true);}
+}
+
+// ── PER-STEP HARD SAVE ───────────────────────────
+function collectStepData(localId){
+  const id=localId;
+  const hx=parseFloat(document.getElementById('shx-'+id).value)||30;
+  const hy=parseFloat(document.getElementById('shy-'+id).value)||30;
+  const hw=parseFloat(document.getElementById('shw-'+id).value)||30;
+  const hh=parseFloat(document.getElementById('shh-'+id).value)||20;
+  const warn=document.getElementById('sw-'+id).value==='1';
+  const cards=document.querySelectorAll('.step-card');
+  let stepOrder=1;
+  cards.forEach((c,i)=>{if(c.id==='sc-'+id)stepOrder=i+1;});
+  return{
+    label:document.getElementById('sl-'+id).value,
+    img_url:document.getElementById('su-'+id).value,
+    tooltip_title:document.getElementById('stt-'+id).value,
+    tooltip_body:document.getElementById('std-'+id).value,
+    tooltip_side:document.getElementById('sts-'+id).value,
+    audio_text:document.getElementById('sau-'+id).value,
+    is_click:document.getElementById('sc2-'+id).value==='1',
+    is_warning:warn,
+    hl_x:hx,hl_y:hy,hl_w:hw,hl_h:hh,
+    cursor_x:hx+hw/2,cursor_y:hy+hh/2,
+    duration:parseInt(document.getElementById('sdu-'+id).value)||10000,
+    badge_text:'Step '+stepOrder+(warn?' ⚠️':''),
+    banner_type:warn?'warning':null,
+    banner_text:warn?document.getElementById('std-'+id).value:null,
+    step_order:stepOrder
+  };
+}
+
+async function saveStepToDB(localId){
+  const btn=document.getElementById('ssave-'+localId);
+  if(!btn)return;
+
+  // Need video saved first
+  if(!editId){
+    toast('Save the video first (click 💾 Save Video)',true);return;
+  }
+
+  btn.classList.add('saving');btn.textContent='⏳ Saving...';
+
+  try{
+    const data=collectStepData(localId);
+    const dbId=stepDbIds[localId];
+
+    if(dbId){
+      // Update existing step
+      await af('/api/steps/'+dbId+'/update',{method:'PATCH',body:JSON.stringify(data)});
+    } else {
+      // New step — insert it
+      const r=await af('/api/steps/single/'+editId,{method:'POST',body:JSON.stringify(data)});
+      if(r&&r.id) stepDbIds[localId]=r.id;
+    }
+    btn.classList.remove('saving');
+    btn.classList.add('saved');
+    btn.textContent='✅ Saved';
+    setTimeout(()=>{btn.classList.remove('saved');btn.textContent='💾 Save Step';},3000);
+    toast('✅ Step saved to database!');
+  }catch(e){
+    btn.classList.remove('saving');btn.textContent='💾 Save Step';
+    toast('Save failed: '+e.message,true);
+  }
+}
+
+// ── SAVE ALL CONFIRMATION ────────────────────────
+function openSaveAllConfirm(){
+  const cards=document.querySelectorAll('.step-card');
+  if(!cards.length){toast('No steps to save',true);return;}
+
+  const listEl=document.getElementById('ci-step-list');
+  listEl.innerHTML='';
+  cards.forEach((card,i)=>{
+    const localId=card.id.replace('sc-','');
+    const label=document.getElementById('sl-'+localId)?.value||'Step '+(i+1);
+    const hasDb=!!stepDbIds[localId];
+    const imgUrl=document.getElementById('su-'+localId)?.value||'';
+    const row=document.createElement('div');
+    row.className='ci-row';
+    row.innerHTML=`
+      <div class="ci-num">${i+1}</div>
+      <div class="ci-lbl">
+        <strong>${label||'(no label)'}</strong>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${imgUrl?'📷 Screenshot uploaded':'⚠️ No screenshot'}</div>
+      </div>
+      <span class="ci-status ${hasDb?'ci-saved':'ci-new'}">${hasDb?'Update':'New'}</span>`;
+    listEl.appendChild(row);
+  });
+
+  document.getElementById('ci-progress').style.display='none';
+  document.getElementById('ci-confirm-btn').disabled=false;
+  document.getElementById('ci-confirm-btn').textContent='✅ Yes, Save All to DB';
+  document.getElementById('ci-cancel-btn').disabled=false;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+
+function closeConfirmModal(){
+  document.getElementById('confirm-modal').classList.remove('open');
+}
+
+async function confirmSaveAll(){
+  // Disable buttons
+  document.getElementById('ci-confirm-btn').disabled=true;
+  document.getElementById('ci-cancel-btn').disabled=true;
+  document.getElementById('ci-progress').style.display='block';
+
+  const cards=document.querySelectorAll('.step-card');
+  const total=cards.length;
+  let done=0;
+
+  // First make sure video is saved
+  if(!editId){
+    document.getElementById('ci-prog-txt').textContent='Saving video first...';
+    await saveVideoSilent();
+    if(!editId){
+      toast('Could not save video',true);
+      closeConfirmModal();return;
+    }
+  }
+
+  for(const card of cards){
+    const localId=card.id.replace('sc-','');
+    const label=document.getElementById('sl-'+localId)?.value||'Step '+(done+1);
+    document.getElementById('ci-prog-txt').textContent=`Saving "${label}"... (${done+1}/${total})`;
+
+    try{
+      const data=collectStepData(localId);
+      const dbId=stepDbIds[localId];
+      if(dbId){
+        await af('/api/steps/'+dbId+'/update',{method:'PATCH',body:JSON.stringify(data)});
+      } else {
+        const r=await af('/api/steps/single/'+editId,{method:'POST',body:JSON.stringify(data)});
+        if(r&&r.id)stepDbIds[localId]=r.id;
+      }
+      // Mark step button as saved
+      const btn=document.getElementById('ssave-'+localId);
+      if(btn){btn.classList.add('saved');btn.textContent='✅ Saved';}
+    }catch(e){console.error('Step save error:',e);}
+
+    done++;
+    document.getElementById('ci-fill').style.width=(done/total*100)+'%';
+  }
+
+  document.getElementById('ci-prog-txt').textContent=`✅ All ${total} steps saved to database!`;
+  document.getElementById('ci-confirm-btn').textContent='✅ Done!';
+  toast('✅ All '+total+' steps saved to database!');
+  setTimeout(()=>{
+    closeConfirmModal();
+    // Reset saved button labels after 3s
+    setTimeout(()=>{
+      document.querySelectorAll('.bsave-step.saved').forEach(b=>{b.classList.remove('saved');b.textContent='💾 Save Step';});
+    },3000);
+  },1500);
+}
+
+async function saveVideoSilent(){
+  const title=document.getElementById('vt').value.trim();
+  const catId=document.getElementById('vc').value;
+  if(!title||!catId)return;
+  try{
+    let video;
+    if(editId){video=await af('/api/videos/'+editId,{method:'PUT',body:JSON.stringify({title,description:document.getElementById('vd').value.trim(),category_id:catId,published:true})});}
+    else{video=await af('/api/videos',{method:'POST',body:JSON.stringify({title,description:document.getElementById('vd').value.trim(),category_id:catId})});}
+    if(video){editId=video.id;currentVideoId=video.id;}
+  }catch(e){console.error(e);}
+}
+
+if(token&&adminInfo)initAdmin();
+</script>
+</body>
+</html>
